@@ -1,0 +1,67 @@
+{
+  "filename": "TechDrawStudio_1.0.0_MOD.zip",
+  "bytes": 4384078,
+  "sha256": "a48d0d9a427e6208d8f646d076fffe767dbcc084a1d5c6aac34a20af9d3ac1dc",
+  "parts": [
+    {
+      "file": "parts/part-01.bin",
+      "bytes": 393216,
+      "sha256": "b3b58e1f3be0fd06c34ee7d12c2469cc9b3a7607a2f9981aeeb6794ed2a259f7"
+    },
+    {
+      "file": "parts/part-02.bin",
+      "bytes": 393216,
+      "sha256": "63cfeb379116f336096be44a5f20b4c4b4a434947703dbfd90195d9962c0096c"
+    },
+    {
+      "file": "parts/part-03.bin",
+      "bytes": 393216,
+      "sha256": "972dfbb9c87fdc6f134f2fb6430d35cf63b6e043b5149907ed9734ddf09d9723"
+    },
+    {
+      "file": "parts/part-04.bin",
+      "bytes": 393216,
+      "sha256": "449c2917502e7305d2f1d0490be6fd3e2712acbdf4a9236f825bde1b3fe66c33"
+    },
+    {
+      "file": "parts/part-05.bin",
+      "bytes": 393216,
+      "sha256": "7e5479225fd88eb91e4e6bee6a883cb78af7a029050e52d4ddfffc026b88a04c"
+    },
+    {
+      "file": "parts/part-06.bin",
+      "bytes": 393216,
+      "sha256": "3c5d00d8f1a2192dfad66fb00c0ca7d2cb0b5341e9442e612c52a451e3255f6c"
+    },
+    {
+      "file": "parts/part-07.bin",
+      "bytes": 393216,
+      "sha256": "97f345855c62f369fc683c89da3a43309ea70f76b369b0418dd64de73e98c02f"
+    },
+    {
+      "file": "parts/part-08.bin",
+      "bytes": 393216,
+      "sha256": "538e2c1ab45b5c79dc09e0e9ae9ad4d661d1b9e7f387a12a4ca8f8769e6b096c"
+    },
+    {
+      "file": "parts/part-09.bin",
+      "bytes": 393216,
+      "sha256": "ec8fdc378358a4a9ba369e904f94f23e7d12c4ed7156cff607411cc911e256d5"
+    },
+    {
+      "file": "parts/part-10.bin",
+      "bytes": 393216,
+      "sha256": "7beb23ca274df9343992ddea10f5d9a4c02225128296151a6534ccc3c0f2b4f7"
+    },
+    {
+      "file": "parts/part-11.bin",
+      "bytes": 393216,
+      "sha256": "eeda105ff5bf16943dcd0b02041711573c090df50614a7ddc8a2ea1d75e95ba9"
+    },
+    {
+      "file": "parts/part-12.bin",
+      "bytes": 58702,
+      "sha256": "ea0f356ae40a958511ef138520cec8bcb5f73b870a89139e12e72d56bbc42fcd"
+    }
+  ]
+}

@@ -1,113 +1,108 @@
-# TechDraw Studio
+<p align="center"><img src="docs/assets/banner.jpg" alt="TechDraw Studio 1.0 — promotional artwork" width="100%"></p>
 
-**From a 3D model to a workshop drawing. From a workshop drawing to a piece of engineering history.**
+# TechDraw Studio 1.0
 
-[English](#english) · [Polski](#polski) · [Gallery / Galeria](#gallery--galeria) · [Release status / Stan wydania](#release-status--stan-wydania)
+**From a 3D model to a workshop drawing.**  
+Automatic engineering drawings, historical plates and technical posters for FreeCAD.
 
-![Technical poster in a copper colour palette](docs/gallery/copper-poster.jpg)
+[English](#english) · [Polski](#polski) · [Gallery](#gallery--galeria) · [Downloads](#download--pobieranie) · [Installation](#installation--instalacja) · [Issues](https://github.com/SQ2KRR/TechDrawStudio/issues)
 
-*FreeCAD · Precision 02 — Kaliber · 0.9.0 development preview · Offline · PL / EN*
+**MIT · offline · PL / EN · 8 drawing styles**
 
-## Project philosophy / Filozofia projektu
+> *The title banner is promotional artwork. The gallery below contains real application exports.*
 
-I develop TechDraw Studio for myself and the FreeCAD community. It is my hobby, not a business. Feel free to use, modify, improve or commercialize it under the MIT license. If someone builds something better or succeeds in business thanks to this work, I am happy for them. Free is a fair price.
+## Download / Pobieranie
 
-Tworzę TechDraw Studio dla siebie i dla społeczności FreeCAD. To moje hobby, nie działalność zarobkowa. Możesz korzystać z programu, rozwijać go i wykorzystywać komercyjnie na warunkach licencji MIT. Jeżeli ktoś dzięki tej pracy stworzy coś lepszego albo odniesie sukces w biznesie, cieszę się jego sukcesem. Za darmo to uczciwa cena.
+**First public edition 1.0 (1.0.0)** — based on the author-approved internal build 1.0.3.
+
+- [GitHub Releases](https://github.com/SQ2KRR/TechDrawStudio/releases) — official releases when available.
+- [Verified package instructions](docs/DOWNLOAD.md) — reconstruct the complete ZIP from the repository if a release asset has not been published yet.
+- [Website files](docs/index.html) · [Polska wersja](docs/pl.html) — GitHub Pages site sources; activate Pages from `main` / `docs` to use the online gallery and verified ZIP download.
+- SHA-256: `a48d0d9a427e6208d8f646d076fffe767dbcc084a1d5c6aac34a20af9d3ac1dc`.
+
+The complete installable package is separate from the earlier 0.9.0 source-preview tree until the latest source tree has been synchronized. Do not mix the two versions.
 
 ## English
 
-TechDraw Studio is an independent hobby workbench for FreeCAD. It started with a practical question: why should turning a finished 3D model into a readable drawing take so much manual work? It brings together two complementary approaches: modern engineering documentation and presentation plates inspired by the history of technical drawing.
+TechDraw Studio is an independent FreeCAD add-on that helps automate the routine steps of creating an editable technical drawing from a 3D model. Choose a solid or assembly, select a style, review the proposed views and dimensions, and refine the result in FreeCAD.
 
-A machinist needs clear dimensions and views. A presentation needs a different kind of drawing: expressive lines, careful typography and an attractive composition. Both can start from the same model, without altering its source geometry.
+### Workshop documentation
 
-### What it offers
+- Automatic selection and arrangement of orthographic views, isometric views and sections.
+- Proposed dimensions, B-Rep feature recognition and leader callouts for holes, threads from PartDesign::Hole, and knurling from Surface Studio metadata.
+- ISO-style and workshop sheets, Lwów 1931 and GOST PL styles, paper grid options, title blocks and persistent drawing numbering.
+- Export to SVG, PDF and PNG (300 dpi), with the last successful export folder remembered.
 
-| Engineering drawings | Historical illustrations and posters |
-| --- | --- |
-| Native TechDraw sheets, automatic view selection, sections and scale | Leonardo da Vinci, Edison and Tesla-inspired plates |
-| ISO/workshop profiles, A4/A3, landscape or portrait | Historical lettering, paper textures and shading |
-| First-angle and third-angle projection, title blocks and grids | Technical posters: pen, colour, watercolour, cutaway, exploded and minimalist variants |
-| Sequential drawing numbers saved locally | Editable captions, SVG, PDF and PNG export |
-| Hole and thread metadata; Surface Studio relief metadata when available | Separate presentation and manufacturing workflows |
+### Presentation and historical illustration
 
-The main interface is available in Polish and English, with an independent choice of language for modern title blocks. Some specialist reports and automatically generated notes are still Polish. Ordinary use is designed to work offline, without a separate installer or an online service.
-
-### Installation (preview)
-
-The current repository is a **source preview**, not an installation package. See [source preview notes](README_SOURCE.md) and [resource inventory](BRAKUJACE_ZASOBY.json). Once a complete installation ZIP is published, close FreeCAD, extract the archive and copy the `RysunekTechniczny` folder into your personal `Mod` directory. Back up any previous copy outside `Mod`. To locate the directory, run in the FreeCAD Python console:
-
-```python
-import os
-print(os.path.join(App.getUserAppDataDir(), 'Mod'))
-```
-
-Restart FreeCAD, select the **Technical drawing / Rysunek techniczny** workbench, choose a model and a drawing style. The main panel contains tooltips; the header menu selects the interface language (restart required). The project does not claim compatibility with every FreeCAD version or complete standards compliance.
-
-## Polski
-
-TechDraw Studio powstało z praktycznej potrzeby. Skoro już mam gotowy model 3D, dlaczego przygotowanie czytelnego rysunku ma wymagać tylu ręcznych czynności?
-
-To niezależny, hobbystyczny dodatek do FreeCAD, łączący współczesny rysunek techniczny z dawną sztuką kreślenia. Z jednej strony ma pomagać w przygotowaniu dokumentacji dla warsztatu, z drugiej pozwala zobaczyć własny projekt w stylu dawnych wynalazców i konstruktorów. Nie zastępuje technologa ani konstruktora, lecz ogranicza powtarzalną pracę.
-
-### Możliwości
-
-- Natywne arkusze TechDraw, automatyczny dobór rzutów, przekrojów i podziałki, rozpoznawanie cech oraz wymiarowanie.
-- Rysunki ISO i warsztatowe, formaty A4/A3, orientacja, ramki, tabliczki, rzutowanie europejskie i amerykańskie, papier gładki, kratka lub papier milimetrowy.
-- Automatyczna numeracja rysunków, zapamiętywana po ponownym uruchomieniu FreeCAD.
-- Plansze inspirowane Leonardem da Vinci, Edisonem i Teslą, profile szkoły lwowskiej i GOST oraz plakaty techniczne z własnymi kompozycjami.
-- Odczyt danych gwintów z historii modelowania i parametrów moletowania zapisanych przez Surface Studio, jeżeli są dostępne i powiązane z modelem.
-- Polski i angielski panel główny, osobny język tabliczek, edytowalne opisy i eksport plansz SVG/PDF/PNG. Część zaawansowanej diagnostyki i opisów nadal jest po polsku.
-
-### Instalacja (wersja testowa)
-
-Obecne repozytorium jest **podglądem źródeł**, a nie pakietem instalacyjnym. Zobacz [informacje o źródłach](README_SOURCE.md) i [wykaz brakujących zasobów](BRAKUJACE_ZASOBY.json). Po udostępnieniu zatwierdzonego pakietu ZIP zamknij FreeCAD, rozpakuj archiwum i skopiuj folder `RysunekTechniczny` do katalogu `Mod` użytkownika. Poprzednią wersję zachowaj poza `Mod`. Położenie katalogu można odczytać z konsoli Pythona poleceniem podanym w instrukcji angielskiej powyżej. Uruchom program i wybierz środowisko **Rysunek techniczny**. W menu nagłówka wybierzesz język interfejsu; zmiana wymaga restartu.
+- Leonardo da Vinci, Edison 1880 and Nikola Tesla 1888 styles.
+- Technical posters with adjustable model colours and separate lettering controls (size, width, slant and weight).
+- Offline operation, Polish/English interface and built-in resources; some specialist reports remain in Polish.
 
 ## Gallery / Galeria
 
-### Leonardo da Vinci — a drawing from the notebook / szkic z notatnika
+<p align="center"><a href="docs/gallery-v1/knob-workshop-final.jpg"><img src="docs/gallery-v1/knob-workshop-final.jpg" width="94%" alt="Editable workshop drawing — knurled knob"></a></p>
 
-![Leonardo-style knob illustration](docs/gallery/leonardo-knob.jpg)
+| Leonardo — custom lettering | Technical poster — excavator arm |
+|:---:|:---:|
+| [![Leonardo](docs/gallery-v1/knob-leonardo-calligraphy.jpg)](docs/gallery-v1/knob-leonardo-calligraphy.jpg) | [![Excavator](docs/gallery-v1/excavator-poster-blue.jpg)](docs/gallery-v1/excavator-poster-blue.jpg) |
 
-*Earlier development screenshot, detail of the main illustration / wcześniejszy zrzut z prac rozwojowych, fragment głównej ilustracji.*
+| Edison 1880 | Tesla 1888 | Tesla — assembly |
+|:---:|:---:|:---:|
+| [![Edison](docs/gallery-v1/knob-edison-1880.jpg)](docs/gallery-v1/knob-edison-1880.jpg) | [![Tesla](docs/gallery-v1/knob-tesla-1888.jpg)](docs/gallery-v1/knob-tesla-1888.jpg) | [![Assembly](docs/gallery-v1/excavator-tesla-1888.jpg)](docs/gallery-v1/excavator-tesla-1888.jpg) |
 
-### Technical poster / Plakat techniczny
+| Copper | Blue | Green |
+|:---:|:---:|:---:|
+| [![Copper](docs/gallery-v1/knob-poster-copper.jpg)](docs/gallery-v1/knob-poster-copper.jpg) | [![Blue](docs/gallery-v1/knob-poster-blue-front.jpg)](docs/gallery-v1/knob-poster-blue-front.jpg) | [![Green](docs/gallery-v1/knob-poster-green.jpg)](docs/gallery-v1/knob-poster-green.jpg) |
 
-![Copper-coloured knob poster with orthographic views](docs/gallery/copper-poster.jpg)
+| Lwów 1931 | GOST PL | ISO-style grid |
+|:---:|:---:|:---:|
+| [![Lwów](docs/gallery-v1/knob-lwow-1931.jpg)](docs/gallery-v1/knob-lwow-1931.jpg) | [![GOST](docs/gallery-v1/knob-gost-pl.jpg)](docs/gallery-v1/knob-gost-pl.jpg) | [![ISO](docs/gallery-v1/knob-iso-grid.jpg)](docs/gallery-v1/knob-iso-grid.jpg) |
 
-*Earlier exported SVG, copper palette / wcześniejsza plansza SVG, paleta miedzi.*
+[All 18 examples / Wszystkie 18 przykładów](docs/GALLERY.md) · [Full image directory](docs/gallery-v1)
 
-### Drawing styles / Style rysunku
+*Actual development exports, resized and with sample author names anonymized. Patent-style plates are illustrative, not official patent documents. The excavator example uses FreeCAD’s AssemblyExample model. Always verify technical dimensions and completeness before manufacturing.*
 
-The following are the actual style selector thumbnails from the 0.9.0 package, not acceptance-test renders. / Poniżej oryginalne miniatury wyboru stylu z pakietu 0.9.0, a nie wyniki testów odbiorczych.
+## Installation / Instalacja
 
-| Leonardo | Edison 1880 | Tesla 1888 |
-| :---: | :---: | :---: |
-| ![Leonardo](docs/gallery/style-leonardo.png) | ![Edison](docs/gallery/style-edison.png) | ![Tesla](docs/gallery/style-tesla.png) |
-| **Lviv school 1931** | **GOST PL** | **Technical poster** |
-| ![Lviv](docs/gallery/style-lwow1931.png) | ![GOST](docs/gallery/style-gost.png) | ![Poster](docs/gallery/style-plakat.png) |
-| **Modern ISO** | **Workshop** | |
-| ![ISO](docs/gallery/style-iso.png) | ![Workshop](docs/gallery/style-warsztat.png) | |
+1. Close FreeCAD. Move any previous copy of the add-on **outside** the `Mod` directory.
+2. Extract `TechDrawStudio_1.0.0_MOD.zip` into the active profile's `Mod` directory.
+3. Ensure `Mod/RysunekTechniczny/InitGui.py` exists. Start FreeCAD and select **TechDraw Studio**.
+4. Open a model, select a solid or Body, choose a style and generate the drawing. Review the report.
 
-## Release status / Stan wydania
+Find the active `Mod` directory in the FreeCAD Python console:
 
-**0.9.0 — development preview, not 1.0.** The original code is published under MIT in [RysunekTechniczny](RysunekTechniczny). The complete installation archive remains pending asset review and GUI acceptance. The source preview deliberately omits fonts, glyph atlases and historical texture resources. See [changelog](CHANGELOG.md) and [acceptance tests](RysunekTechniczny/TESTY_WYDANIA.md). Automated non-CAD tests cover layout, paper, numbering, text rendering and language resources; actual drawing quality must still be reviewed in FreeCAD. Always verify dimensions, threads, tolerances, material and completeness before manufacturing. No certification is claimed.
+```python
+import os, FreeCAD as App
+print(os.path.join(App.getUserAppDataDir(), "Mod"))
+```
 
-**0.9.0 — wydanie testowe, nie 1.0.** Kod własny opublikowano na licencji MIT w katalogu [RysunekTechniczny](RysunekTechniczny). Kompletny pakiet instalacyjny wymaga przeglądu zasobów i odbioru w FreeCAD. Podgląd źródeł celowo nie zawiera czcionek, atlasów glifów i tekstur historycznych. Zobacz [historię zmian](CHANGELOG.md) oraz [testy odbiorcze](RysunekTechniczny/TESTY_WYDANIA.md). Testy automatyczne bez CAD obejmują m.in. układ, papier, numerację, renderowanie tekstu i zasoby językowe. Przed produkcją konieczna jest kontrola dokumentacji. Nie deklarujemy certyfikacji ani pełnej zgodności normowej.
+[Detailed installation and troubleshooting / Instalacja i pomoc](docs/INSTALL.md)
+
+## Polski
+
+TechDraw Studio to hobbystyczny dodatek do FreeCAD, którego głównym celem jest ułatwienie przejścia od modelu przestrzennego do edytowalnego rysunku technicznego. Automat proponuje rzuty, przekroje, izometrię, wymiary i opisy cech; użytkownik może dalej poprawiać dokumentację w TechDraw.
+
+- Współczesny arkusz ISO, warsztatowy, szkoła lwowska 1931 i GOST PL; osobne plansze Leonarda, Edisona, Tesli i plakaty.
+- Rozpoznawanie otworów, gwintów z operacji Hole oraz moletowania z metadanych Surface Studio.
+- Kolor modelu na plakacie, regulacja kroju i proporcji liternictwa, eksport SVG/PDF/PNG 300 dpi.
+- Numeracja rysunków, zapamiętywanie ostatniego katalogu eksportu, lokalna praca offline. Interfejs PL/EN; część raportów specjalistycznych pozostaje po polsku.
+
+Instalacja: zamknij FreeCAD, przenieś poprzednią kopię poza `Mod`, rozpakuj ZIP, sprawdź obecność `Mod/RysunekTechniczny/InitGui.py`, uruchom program i wybierz **TechDraw Studio**. Po opracowaniu rysunku zweryfikuj wymiary i dane technologiczne.
+
+## Project philosophy / Filozofia projektu
+
+I develop TechDraw Studio for myself and the FreeCAD community. It is my hobby, not a business. Feel free to use, modify, improve, or commercialize it under MIT. If someone builds something better or succeeds in business thanks to this work, I am happy for them.
+
+Tworzę TechDraw Studio dla siebie i dla społeczności FreeCAD. To moje hobby, nie działalność zarobkowa. Jeżeli ktoś dzięki tej pracy stworzy coś lepszego, rozwinie własny biznes albo zarobi pieniądze, cieszę się jego sukcesem.
+
+**Free is a fair price. / Za darmo to uczciwa cena.**
 
 ## License / Licencja
 
-[MIT](LICENSE) for original project materials released under it. Third-party assets retain their own licenses; see [THIRD_PARTY.md](THIRD_PARTY.md).
+[MIT](LICENSE) for original code and project materials released under it. Third-party fonts and software adaptations retain their own notices. See [Third-party notices](THIRD_PARTY.md).
 
-[MIT](LICENSE) dla własnych materiałów projektu udostępnionych na tych warunkach. Zasoby zewnętrzne zachowują własne licencje; patrz [THIRD_PARTY.md](THIRD_PARTY.md).
-
-## Feedback / Uwagi
-
-Please include your FreeCAD version, operating system, TechDraw Studio version, drawing style, and steps to reproduce the issue. Attach only models and screenshots you are allowed to share. / Podaj wersję FreeCAD, system, wersję dodatku, styl oraz kroki odtworzenia błędu. Załączaj wyłącznie materiały, które wolno Ci udostępnić.
-
-## Related project / Powiązany projekt
-
-[Surface Studio](https://github.com/SQ2KRR/SurfaceStudio) — surface patterns and reliefs for FreeCAD / wzory i reliefy powierzchni.
+FreeCAD is a separate project. TechDraw Studio is independent and is not an official FreeCAD add-on or a standards certification tool. Contributions and reproducible bug reports are welcome.
 
 ---
-
-Independent hobby project, not affiliated with FreeCAD. / Niezależny projekt hobbystyczny, nie jest oficjalnym dodatkiem zespołu FreeCAD.
+<p align="center"><a href="docs/GALLERY.md"><img src="docs/assets/real-output-gallery.jpg" alt="Six actual TechDraw Studio drawing examples" width="100%"></a></p>
