@@ -44,7 +44,8 @@ class WynikArkuszy:
                     bledy=list(self.bledy),brak_ciec=len(self.brak_ciec))
 
     def opis(self):
-        s=f'Utworzono arkusze: {len(self.strony)}. Sprawdź widoczność, wymiary, przekroje i dane wykonawcze.'
+        from rt_jezyk import tr
+        s=tr('Liczba utworzonych arkuszy')+f' — {len(self.strony)}. '+tr('Sprawdź widoczność, wymiary, przekroje i dane wykonawcze.')
         if self.operacje: s+=' Widoki uzupełniające: '+'; '.join(self.operacje)
         if self.bledy: s+=' Nieukończone operacje: '+'; '.join(self.bledy)
         if self.brak_ciec: s+=f' Pozostałe zespoły wymagające sprawdzenia cięć: {len(self.brak_ciec)}.'

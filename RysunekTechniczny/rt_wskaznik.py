@@ -6,6 +6,7 @@ jego wartość. Kliknięcie tworzy natywny wymiar TechDraw z tekstem obok klikni
 już wymiar Ø lub R, nie dostaje drugiego (Ctrl+klik wymusza). Esc albo prawy przycisk kończy tryb. Krawędzie gwintu, linie i elipsy nie są
 kandydatami, więc gęsty rysunek nie przeszkadza w trafieniu otworu.
 """
+from rt_zgodnosc import arkusz_widoku
 import math
 import os
 import FreeCAD as App
@@ -131,7 +132,7 @@ def wymiar_okregu(v, indeks, rodzaj, xy):
         d.Type = rodzaj
         d.MeasureType = 'Projected'
         d.References2D = [(v, f'Edge{indeks}')]
-        v.findParentPage().addView(d)
+        arkusz_widoku(v).addView(d)
         d.X, d.Y = xy
         # Jak polecenie natywne: przeliczamy sam wymiar, nie cały dokument (ciężkie modele).
         d.recompute()

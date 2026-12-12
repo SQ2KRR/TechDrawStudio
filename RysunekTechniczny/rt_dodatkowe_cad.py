@@ -1,4 +1,5 @@
 """Dodatkowe widoki na otwartym arkuszu. Najpierw propozycja, potem osobne transakcje."""
+from rt_zgodnosc import arkusz_widoku
 import time
 from math import dist
 import FreeCAD as App
@@ -21,7 +22,7 @@ def otworz(page):
 
 def czekaj_na_arkusz(v,limit_s=12):
     """Ograniczone oczekiwanie po utworzeniu arkusza; nie używamy starego HLR."""
-    otworz(v.findParentPage()); koniec=time.monotonic()+limit_s
+    otworz(arkusz_widoku(v)); koniec=time.monotonic()+limit_s
     while True:
         try: return obszar(v)
         except (ValueError,RuntimeError) as e:
@@ -34,7 +35,7 @@ def obszar(v):
     """Konserwatywnie uwzględnij wszystkie widoki i napisy. Nieznane elementy
     strony (np. dowolne adnotacje lub obrazy) wymagają ręcznego rozmieszczenia.
     """
-    page=v.findParentPage()
+    page=arkusz_widoku(v)
     if page is None or abs(float(v.Rotation))>1e-8: raise ValueError('Wymagany nieobrócony rzut na arkuszu.')
     if any(not (o.TypeId=='TechDraw::DrawViewAnnotation' and getattr(o,'RTGwintDane','')) and not any(o.isDerivedFrom(t) for t in ('TechDraw::DrawProjGroup','TechDraw::DrawViewPart','TechDraw::DrawViewDimension')) for o in page.Views):
         raise ValueError('Arkusz zawiera elementy o nieznanej obwiedni. Użyj rozmieszczenia ręcznego.')
@@ -50,7 +51,7 @@ def obszar(v):
 
 
 def na_arkusz(v,xy):
-    page=v.findParentPage(); gv=widok_grafiki(page); r=rez()
+    page=arkusz_widoku(v); gv=widok_grafiki(page); r=rez()
     if gv is None or r<=0: raise ValueError('Brak sceny arkusza.')
     from rt_wskaznik import prostokat_arkusza
     sr=prostokat_arkusza(page,gv); el=next((i for i in gv.scene().items() if i.data(0)=='QGIV' and i.data(1)==v.Name),None)
@@ -61,7 +62,7 @@ def na_arkusz(v,xy):
 
 def szczegoly(v,prog=8.,limit=6):
     from rt_plan_calego_cad import przygotuj_arkusz
-    page=v.findParentPage(); g,z=obszar(v)
+    page=arkusz_widoku(v); g,z=obszar(v)
     limit=min(limit,max(0,12-len(widoki_strony(page))))
     _,_,kand,_,wpisy,_=przygotuj_arkusz(page,v)
     # Tylko potwierdzona geometria i niesprzeczne propozycje tego widoku.
@@ -105,7 +106,7 @@ def przekroje(v,limit=6,tylko_kieszenie=None):
     from rt_dobor_widokow import ciecia
     if v.isDerivedFrom('TechDraw::DrawViewSection') or v.isDerivedFrom('TechDraw::DrawViewDetail') or getattr(v,'Perspective',False):
         raise ValueError('Wybierz zwykły rzut ortogonalny.')
-    obs=list(v.Source); page=v.findParentPage()
+    obs=list(v.Source); page=arkusz_widoku(v)
     limit=min(limit,max(0,12-len(widoki_strony(page))))
     if len(obs)!=1 or getattr(v,'XSource',[]): raise ValueError('Wymagane jedno źródło rzutu.')
     g,z=obszar(v); shape=ksztalt_globalny(obs[0])
@@ -149,7 +150,7 @@ def przekroje(v,limit=6,tylko_kieszenie=None):
 
 def wykonaj_przekroje(v,plany,wykonane=None):
     from rt_polecenia import sekcja
-    obs=list(v.Source); page=v.findParentPage(); doc=v.Document; s=float(v.getScale())
+    obs=list(v.Source); page=arkusz_widoku(v); doc=v.Document; s=float(v.getScale())
     from rt_przekroje_kieszeni import CiecieKieszeni
     from rt_kieszenie_cad import odczytaj_kieszenie
     from rt_kieszenie import klucz, planuj_glebokosc_przekroju
@@ -206,7 +207,7 @@ class DodatkoweWidoki:
     def Activated(self):
         try:
             from rt_warsztat import wybor_widoku
-            v,_=wybor_widoku(); page=v.findParentPage(); otworz(page)
+            v,_=wybor_widoku(); page=arkusz_widoku(v); otworz(page)
             if v.isDerivedFrom('TechDraw::DrawViewDetail'): raise ValueError('Wybierz rzut podstawowy.')
             szczegol=self.rodzaj=='szczegoly'; fn=szczegoly if szczegol else przekroje
             pl,brak=fn(v)

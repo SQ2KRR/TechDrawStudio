@@ -19,7 +19,7 @@ def unikalne(pary):
 def liczba(v):
     if type(v) not in (int, float) or not isfinite(v) or not 0 < v <= 1e6:
         raise ValueError('Nieprawidłowy parametr moletowania.')
-    return format(v, '.9g').replace('.', ',')
+    return format(round(v, 3), 'g').replace('.', ',')
 
 
 def opis(r):
@@ -81,7 +81,7 @@ def sprawdz(o):
         raise ValueError('Nieaktualna adnotacja moletowania. Opracuj arkusz ponownie.')
 
 
-def wstaw(page, r, baza, xy):
+def wstaw(page, r, baza, xy, granice=None, zajete=()):
     doc = page.Document
     doc.openTransaction('Opis moletowania')
     try:
@@ -95,12 +95,9 @@ def wstaw(page, r, baza, xy):
             setattr(o,nazwa,wartosc)
             o.setEditorMode(nazwa,1)
         page.addView(o)
-        o.X,o.Y = xy
-        o.recompute()
-        doc.recompute()
+        from rt_gwint_operacji_cad import ustaw_adnotacje
+        ustaw_adnotacje(o, xy, granice, zajete)
         sprawdz(o)
-        if dist((float(o.X),float(o.Y)),xy) > .01 or set(o.State) & {'Invalid','Error'}:
-            raise ValueError('FreeCAD nie zachował położenia opisu.')
         doc.commitTransaction()
         return o
     except Exception:
@@ -135,8 +132,8 @@ def uzupelnij(strony, obs):
                 zajete = [*tab,*obrysy.values(),*(obwiednia_wymiaru(d) for d in wymiary)]
                 xy = wolne_miejsce(gr,zajete,obrysy[widok.Name],tekst)
                 if xy is not None:
-                    wstaw(page,r,baza,xy)
-                    uwagi.append('Dodano opis siatki. Sprawdź odnośnik i średnicę po obróbce.')
+                    wstaw(page,r,baza,xy,gr,zajete)
+                    uwagi.append('Dodano opis moletowania ze wskazaniem ściany. Sprawdź średnicę po obróbce.')
                     break
             else:
                 uwagi.append('Brak miejsca na opis. '+' / '.join(tekst))

@@ -20,7 +20,7 @@ Automatic engineering drawings, historical plates and technical posters for Free
 - [Website files](docs/index.html) · [Polska wersja](docs/pl.html) — GitHub Pages site sources; activate Pages from `main` / `docs` to use the online gallery and verified ZIP download.
 - SHA-256: `a48d0d9a427e6208d8f646d076fffe767dbcc084a1d5c6aac34a20af9d3ac1dc`.
 
-The complete installable package is separate from the earlier 0.9.0 source-preview tree until the latest source tree has been synchronized. Do not mix the two versions.
+The [RysunekTechniczny](RysunekTechniczny) source tree matches the complete 1.0.0 installation ZIP. Earlier 0.9.0 source-preview files remain available in Git history.
 
 ## English
 

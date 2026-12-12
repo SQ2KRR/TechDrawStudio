@@ -1,7 +1,7 @@
 """Dobór rzeczywistych wartości wyliczeniowych TechDraw i opis środowiska; bez zależności od GUI."""
 import traceback
 
-WERSJA = '0.9.0'
+WERSJA = '1.0.0'
 
 
 def klucz(wartosc):
@@ -49,3 +49,29 @@ def krawedzie_rzutu(metoda):
             k.rotate(App.Vector(),App.Vector(1,0,0),180)
             wynik.append(k)
         return wynik
+
+
+def arkusz_widoku(widok):
+    """Odszukaj stronę również w FreeCAD 1.0, gdzie brakuje findParentPage."""
+    metoda = getattr(widok, 'findParentPage', None)
+    if callable(metoda):
+        return metoda()
+    dokument = getattr(widok, 'Document', None)
+    if dokument is None:
+        return None
+
+    # Sekcja może wskazywać rzut bazowy, a wymiar może wskazywać kilka
+    # krawędzi. Tylko członkostwo w Views rozstrzyga o przynależności.
+    def zawiera(strona):
+        for element in strona.Views:
+            if element.Name == widok.Name:
+                return True
+            if element.TypeId == 'TechDraw::DrawProjGroup':
+                if any(rzut.Name == widok.Name for rzut in element.Views):
+                    return True
+        return False
+
+    strony = [s for s in dokument.Objects if s.TypeId == 'TechDraw::DrawPage' and zawiera(s)]
+    if len(strony) > 1:
+        raise ValueError('Widok należy do kilku arkuszy. Wybierz arkusz bezpośrednio.')
+    return strony[0] if strony else None

@@ -1,103 +1,93 @@
-# Source preview / Podgląd źródeł
+# TechDraw Studio 1.0.0
 
-**Not installable as-is / Nie jest gotowy do instalacji.** See `../README_SOURCE.md`. The instructions below describe a complete installation package. / Instrukcja poniżej dotyczy kompletnego pakietu instalacyjnego.
+**Wydanie · SQ2KRR · FreeCAD · PL / EN**
 
-# TechDraw Studio 0.9.0
+Z modelu 3D do edytowalnego arkusza TechDraw. Dodatek dobiera i rozmieszcza rzuty, proponuje przekroje, tworzy izometrię, dodaje wymiary i rozpoznaje cechy bryły: otwory, gwinty, moletowanie, wielowypusty, wybrania, fazy i wzory otworów. Gwint i moletowanie dostają na arkuszu linie odniesienia z oznaczeniem (np. „M3 – 6H”, „Moletowanie RGE 1,0 DIN 82”). Obok arkuszy wykonawczych powstają plansze w stylu Leonarda, Tesli i Edisona oraz plakat. Wszystko działa lokalnie.
 
-Zmiany i przebieg próby opisano w [TESTY_WYDANIA.md](TESTY_WYDANIA.md).
-**Precision 02 — Kaliber · Autor / Author: SQ2KRR, 2026**
+## Instalacja
 
-Hobbystyczny dodatek do FreeCAD, umożliwiający przygotowanie rysunków technicznych, ilustracji historycznych i plakatów z własnych modeli 3D. Działa lokalnie. Podczas zwykłego użytkowania nie wymaga osobnego instalatora ani połączenia z Internetem.
+Wymagany jest FreeCAD z TechDraw oraz dołączonymi Pythonem i PySide. Wszystkie kroje pisma są w paczce. Nie trzeba instalować dodatkowych bibliotek.
 
-## Instalacja (PL)
+1. W systemie Windows z FreeCAD 26.3 otwórz w Eksploratorze plików `%APPDATA%\FreeCAD\v26-3\Mod`. Jeśli katalog `Mod` nie istnieje, utwórz go. W innej wersji FreeCAD użyj katalogu `Mod` aktywnego profilu. Jego ścieżkę można sprawdzić w konsoli Pythona FreeCAD poleceniem `import os, FreeCAD as App; print(os.path.join(App.getUserAppDataDir(), "Mod"))`.
+2. Zamknij FreeCAD. Przenieś poprzednią wersję dodatku **poza** katalog `Mod` (samo przemianowanie wewnątrz `Mod` zostawia drugą kopię programu).
+3. Rozpakuj **TechDrawStudio_1.0.0_MOD.zip** do `Mod`. Musi istnieć plik `Mod/RysunekTechniczny/InitGui.py`.
+4. Uruchom FreeCAD i wybierz środowisko **TechDraw Studio**. Panel otworzysz też z menu **Rysunek techniczny → Panel TechDraw Studio**.
 
-1. Zamknij FreeCAD. Jeżeli aktualizujesz dodatek, przenieś stary folder `RysunekTechniczny` poza katalog `Mod` jako kopię zapasową.
-2. Rozpakuj ZIP. Skopiuj cały folder `RysunekTechniczny` do katalogu `Mod` użytkownika. Jeśli nie znasz jego położenia, uruchom FreeCAD i wpisz w konsoli Pythona `import os; print(os.path.join(App.getUserAppDataDir(), 'Mod'))`. Zamknij FreeCAD przed kopiowaniem. Utwórz katalog `Mod`, jeśli go nie ma.
-3. Uruchom FreeCAD i wybierz środowisko **Rysunek techniczny**. Panel TechDraw Studio otworzy się automatycznie.
+## Pierwszy rysunek
 
-Nie instaluj równocześnie dwóch kopii dodatku. Wykonaj kopię ważnych dokumentów przed aktualizacją.
+1. Otwórz model, zaznacz w drzewie końcową bryłę lub Body.
+2. **Styl rysunku** — kafelek: arkusz (ISO, warsztatowy, GOST PL, Lwów 1931) albo plansza (Leonardo, Edison, Tesla, plakat).
+3. **Najważniejsze ustawienia** — nazwa, numer, materiał, autor oraz, zależnie od stylu: format, orientacja, podziałka, przekrój i izometria (arkusz) albo pismo, papier, pismo lustrzane i format (plansza). Wszystko inne jest w zwiniętej karcie **Więcej ustawień**, a narzędzia specjalne w **Zaawansowane**.
+4. Kliknij główny przycisk. Po zakończeniu przeczytaj **Szczegóły ostatniej operacji**: lista rozpoznanych cech, dodane odnośniki i to, czego automat nie rozstrzygnął.
+5. Przed wysłaniem do wykonania sprawdź rysunek z modelem: tolerancje, chropowatość i materiał nie są zgadywane.
 
-## Szybki start (PL)
+## Zapis arkusza i planszy
 
-- Plansze historyczne odczytują jawne dane gwintów Hole i metadane Surface Studio. Jeżeli nie da się potwierdzić położenia ściany, pełny opis pozostaje w raporcie.
+W środowisku **TechDraw Studio** otwórz kartę rysunku. Na górze po prawej wybierz **Zapisz SVG…**, **PDF…** lub **PNG 300 dpi…**. Pasek działa we wszystkich ośmiu stylach, także na otwartym ponownie arkuszu ISO. Jeżeli FreeCAD nie pozwala dodać paska do okna arkusza, przyciski znajdziesz w panelu. Zapis obejmuje bieżący arkusz wraz z ręcznymi poprawkami. Powiększenie widoku na ekranie nie wpływa na rozmiar wydruku.
 
-- Numer następnego rysunku jest automatycznie zwiększany i zapisywany po utworzeniu natywnego arkusza. Numer można zmienić przed utworzeniem; plansze poglądowe nie zużywają numeru.
-- W przypadku złożonej geometrii plansza może ograniczyć światłocień, zachowując obliczone kontury. Szczegóły w raporcie operacji.
+Dodatek pamięta ostatni folder udanego zapisu w bieżącym profilu FreeCAD. Po zapisaniu PNG kolejny PDF lub SVG otworzy się w tym samym folderze, również po restarcie i zmianie stylu. Anulowanie lub błąd nie zmieniają tego ustawienia. Gdy folderu brakuje, dodatek proponuje Dokumenty lub katalog domowy. Jeśli nazwa jest zajęta, proponuje kolejną z numerem w nawiasie.
 
-- Zaznacz część lub zespół, wybierz styl i uzupełnij dane. Naciśnij główny przycisk opracowania rysunku lub generowania planszy.
-- **Współczesny ISO / Warsztatowy:** natywne arkusze TechDraw, automatyczny dobór rzutów, podziałki i przekrojów, wymiarowanie rozpoznanych cech, ramki, pierwszy/trzeci kąt rzutowania, siatki i tabliczki.
-- **Leonardo / Edison / Tesla:** stylizowane plansze na podstawie geometrii modelu, edytowalne opisy, regulacja papieru. Dostępne także profile Szkoła lwowska i GOST.
-- **Plakat techniczny:** wybierz pióro, kolor jednolity lub osobne kolory części; ustaw kompozycję, orientację i format A4/A3/A2. Wygeneruj plakat i w razie potrzeby wybierz „Edytuj teksty”.
-- W sekcji „Arkusz wykonawczy” można wybrać ramkę, metodę rzutowania i siatkę. Metoda rzutowania dotyczy nowych arkuszy. Siatka na arkuszu włącza jej obecność na wydruku; zwykły podgląd jej nie drukuje. Kolorowe odbitki wykonawcze mają osobny eksport PNG.
-- **?** w nagłówku włącza lub wyłącza podpowiedzi głównego panelu. Strzałki przy polach danych otwierają przykłady, a własne wpisy pozostają możliwe. Motyw i dodatkowe narzędzia znajdują się w nagłówku. W menu dodatkowych poleceń wybierz „O programie / About”, aby sprawdzić wersję i autora.
-- Plansze można zapisać jako SVG, PDF i PNG. W kolorowym plakacie wypełnienie jest bitmapą, kontury i rzuty pozostają wektorowe w SVG.
+Wymiary papieru określają wielkość PDF i PNG. Przykładowo poziomy arkusz A3 w 300 dpi ma 4961 × 3508 pikseli. Odbitki z fakturą papieru zachowują obraz rastrowy także wewnątrz SVG i PDF. Aby dalej poprawiać widoki i wymiary, zachowaj też dokument FreeCAD w formacie FCStd.
 
-### Języki i stan wydania
+## Rozpoznawanie cech bryły
 
-W menu **⋯ → Język interfejsu / Interface language** wybierz **Polski**, **English** albo język systemu. Uruchom ponownie FreeCAD. Język nagłówków tabliczki ISO/warsztatowej wybierzesz niezależnie w sekcji „Arkusz wykonawczy → Język tabliczki”. Etykiety plansz patentowych również mają osobny wybór PL/EN. Dane modelu i własne wpisy pozostają bez zmian. Główny interfejs ma katalog angielski; część specjalistycznych poleceń, komunikatów i automatycznych opisów nadal jest po polsku. Wydanie testowe 0.9.0 wymaga odbioru GUI przed publikacją 1.0. Zobacz `TESTY_WYDANIA.md`.
+Analiza działa na ścianach bryły (B-Rep), a nie na krawędziach rzutu, więc nie zależy od kierunku patrzenia:
 
-Automat pomaga opracować dokumentację, ale nie zna wszystkich wymagań funkcjonalnych i technologicznych części. Przed przekazaniem rysunku do produkcji sprawdź kompletność wymiarów, gwinty, tolerancje i materiał. Nie deklaruje się pełnej zgodności normowej ani certyfikacji. Wersja 0.8.0 została zaakceptowana przez autora w jego próbach użytkowych. Wydanie 0.8.2 oddziela plansze od dokumentacji wykonawczej i dodaje cztery warianty plakatu. Patrz `TESTY_WYDANIA.md`.
+- **otwory** przelotowe i nieprzelotowe, otwory osiowe, wytoczenia, **wybrania pierścieniowe** wokół piasty;
+- **gwinty** z operacji PartDesign::Hole (także otwory z kilku okręgów szkicu i powielone szykiem). Na arkuszu: odnośnik „M3 – 6H” (głębokość przy otworze nieprzelotowym; jednakowe otwory razem, np. „2× M5 – 6H, gł. 8”), cienkie linie średnicy nominalnej w przekroju i łuk 3/4 w widoku od czoła. Automatyczny wymiar Ø wiertła pod gwint jest zastępowany oznaczeniem gwintu. Otwór o średnicy wiertła pod gwint bez danych gwintu trafia tylko do raportu jako podpowiedź;
+- **moletowanie** z danych Surface Studio: oznaczenie wg DIN 82 (RAA, RBL, RBR, RGE, RGV, RKE, RKV + podziałka), fragment wzoru na tworzącej i odnośnik. Podziałka spoza szeregu DIN 82 jest opisana wprost;
+- **wielowypusty i uzębienia** (liczba zębów, średnice), **wzory otworów** na okręgu podziałowym (n× Ø na Ø PCD), czopy, fazy i stożki.
 
----
+## Plansze i plakat
 
-## English
+### Kolor modelu
 
-TechDraw Studio is a hobby FreeCAD workbench for technical drawings, historical-style illustrations and technical posters generated from your own 3D models. It is designed to work locally, without a separate installer or an Internet connection during ordinary use.
+Wybierz **Plakat techniczny → Najważniejsze ustawienia → Kolor modelu → Wybierz…**. Wskaż barwę lub wpisz kod, np. `#B86130` dla miedzi. Zatwierdź i wygeneruj plakat ponownie. Przycisk **Z palety** przywraca dotychczasowe źródło koloru.
 
-### Installation
+- W trybie jednolitym zmienia się cała kolorowa bryła. Przy osobnych kolorach części zmienia się pierwsza barwa palety. Pozostałe kolory, oświetlenie, tusz i papier pozostają bez zmian.
+- Próbka przedstawia barwę bazową. Połysk i cień rozjaśniają lub przyciemniają powierzchnie na planszy. Kolory zapisane w modelu FreeCAD pozostają bez zmian.
+- Gdy przycisk jest nieaktywny, w ustawieniach plakatu wybierz **Wygląd modelu → Kolorowy model — jeden kolor**. W oknie **Kolory, papier, oprawa i tekst… → Model** ustaw tryb inny niż **Wyłączony**.
 
-1. Close FreeCAD. When upgrading, move your existing `RysunekTechniczny` folder outside `Mod` as a backup.
-2. Extract the ZIP and copy the complete `RysunekTechniczny` folder to your user `Mod` directory. To locate it, enter `import os; print(os.path.join(App.getUserAppDataDir(), 'Mod'))` in the FreeCAD Python console. Close FreeCAD before copying. Create the `Mod` directory if necessary.
-3. Start FreeCAD and select **Rysunek techniczny** (Technical drawing) in the workbench selector. The TechDraw Studio panel opens automatically.
+### Pismo planszy
 
-Keep only one installed copy. Back up important documents before updating.
+Wybierz styl Leonardo, Edison, Tesla lub plakat. W **Najważniejszych ustawieniach** wybierz **Pióro historyczne** albo **Druk klasyczny**. W oknie **Krój i kształt liter…** ustaw niezależnie dostępne pola, np. opisy, tytuł, podpisy widoków lub podpisy odręczne.
 
-### Quick start and menu guide
+1. W polu **Zmień** wybierz **Opisy i notatki**.
+2. Wybierz **Podpis Tesli · Herr Von Muellerhoff** dla pisma podobnego do podpisów albo **Figury Tesli · Pinyon Script** dla kaligrafii stosowanej w oznaczeniach „Fig.”. Do wyboru jest dziewięć krojów oraz ustawienie **Jak w szablonie**.
+3. Dobierz wielkość (70–130%), szerokość (55–160%), dodatkowe pochylenie (od −30° do +30°) i pogrubienie (0–100%). Kąt ujemny prostuje pismo pochylone w prawo. Wpisz własny tekst próbny pod podglądem, by sprawdzić znaki i proporcje.
+4. Możesz zmienić kilka pól przed kliknięciem **Zastosuj**. Ponownie wygeneruj planszę. **Anuluj** odrzuca zmiany, **Przywróć pole** cofa jedno ustawienie pisma, a **Przywróć wszystko** przywraca pismo bieżącego stylu. Zatwierdź przywracanie tak samo jak inne zmiany.
 
-- Select a part or assembly, choose a style (**Styl rysunku**), fill in the drawing data and click **Opracuj rysunek** (Generate drawing) or **Generuj plakat** (Generate poster).
-- **Współczesny ISO** (Modern ISO) and **Warsztatowy** (Workshop): native TechDraw sheets, automatic view/scale selection, sections, feature dimensions, borders and title blocks. **Arkusz wykonawczy** (Engineering sheet) includes **Rzutowanie** (Projection), **Ramka** (Border) and **Siatka** (Grid). First-angle and third-angle projection apply to new sheets.
-- Leonardo, Edison and Tesla generate historical-style illustrations. The patent plate labels can be switched between Polish and English under **Opisy** (Labels).
-- **Plakat techniczny** (Technical poster): choose pen drawing, a single model colour or colours per part. **Wygląd planszy** (Plate appearance) controls composition, orientation and A4/A3/A2 size. **Edytuj teksty** (Edit text) changes the captions.
-- The **?** button toggles main-panel tooltips. Drop-down examples next to editable title-block fields do not prevent custom text. The header includes theme and tool menus, including **O programie / About**.
-- Presentation plates can be exported to SVG, PDF or PNG. Coloured engineering-sheet copies have a separate PNG export. Coloured poster fill is raster-based, while outlines and orthographic views are vector elements in SVG.
+Ustawienia pisma są pamiętane osobno dla każdego stylu w profilu FreeCAD. Wybór własnego kroju ma pierwszeństwo przed przełącznikiem pióro/druk. Pola o stałej wielkości ograniczają rozmiar napisu. Przy bardzo obszernych danych sprawdź raport, zmniejsz szerokość lub wielkość liter albo wybierz większy format. Krój wymiarów i oznaczeń technicznych pozostaje bez zmian.
 
-### Language and release status
+### Widoki i dane
 
-In **⋯ → Interface language**, select **Polski**, **English** or **System language**, then restart FreeCAD. For new ISO/workshop sheets, select **Engineering sheet → Title block language** independently. Patent plate labels also have a separate Polish/English setting. Model data and user-entered values are not translated. The main UI has an English catalogue; some specialist commands, messages and generated technical notes remain in Polish. This is a 0.9.0 test release, pending GUI acceptance before 1.0. See `TESTY_WYDANIA.md`.
+- Widok ogólny (izometria) pokazuje **czoło** części, a nie jej tył — także wtedy, gdy kamera 3D patrzyła od strony kieszeni.
+- Tytuł, podpisy figur i notatki wpisane dla jednego modelu nie przechodzą na następny model.
 
-Automatic dimensions assist drafting but cannot determine every manufacturing requirement. Review dimensions, tolerances, threads, material and completeness before using a drawing for production. No claim of full standards compliance or certification is made. Version 0.8.0 received positive user feedback; 0.8.2 separates illustration generation from engineering drawing automation and adds four poster variants. See `TESTY_WYDANIA.md` for test status.
+## Pomoc i zgłoszenie błędu
 
-### Credits and distribution
+- **⋯ → O programie** — wersja, instrukcja, licencje; **Kopiuj wersje** kopiuje dane środowiska do schowka.
+- **⋯ → Język interfejsu** — PL / EN po ponownym uruchomieniu. Część raportów technicznych pozostaje po polsku.
+- Gdy brakuje środowiska, sprawdź poziom rozpakowania i duplikaty w `Mod`. Włącz **Widok → Panele → Widok raportu** i sprawdź pierwszy błąd po starcie.
+- Powrót do poprzedniej wersji: zamknij FreeCAD, przenieś ten katalog poza `Mod`, przywróć poprzednią kopię.
 
-Author / Autor: **SQ2KRR, 2026**. Existing third-party notices and licences remain in their respective resource directories. Original project code is provided under the MIT license (see `LICENSE`). Third-party assets retain their own licenses. This source snapshot does not contain all runtime resources.
+## English quick start
 
-## Nowości 0.8.2 / New in 0.8.2
+**TechDraw Studio 1.0.0** creates editable TechDraw sheets from 3D models in FreeCAD: views, sections, isometric views, dimensions and B-Rep feature recognition (holes, threads from PartDesign::Hole, knurling from Surface Studio metadata, splines, hole patterns) with leader callouts. It also renders Leonardo, Tesla and Edison style plates and a poster. It works offline.
 
-- Plansze historyczne i plakaty powstają bez automatycznego tworzenia arkusza wykonawczego. Przycisk **Utwórz arkusz wykonawczy…** tworzy go na żądanie. Automat wykonawczy domyślnie tworzy jeden arkusz; **Dodatkowe arkusze i szczegóły** włącza rozbudowę.
-- W plakacie wybierz akwarelę, przekrój przestrzenny (rodzaj i położenie cięcia w Rzutach i przekrojach), widok rozstrzelony (2–20 brył, automatyczne rozsunięcie wzdłuż osi obrazu) lub minimalistyczny. Oryginał modelu pozostaje niezmieniony.
-- Przerwij zatrzymuje generowanie między etapami i w trakcie obliczeń widoczności. Pojedyncze operacje jądra CAD mogą nadal blokować interfejs do chwili ich zakończenia. Pamięć ostatnich rzutów jest unieważniana po zmianie geometrii lub ustawień rzutów.
-- Historical plates and posters no longer automatically create engineering sheets. Create one separately if needed. The engineering drawing workflow defaults to one sheet; enable additional sheets and details explicitly.
-- Poster variants: watercolour, actual 3D cutaway (set cutting direction and position), exploded view (2–20 solids, separated along the image axis), minimalist. Source geometry remains unchanged.
-- Cancel works between operations and during visibility-buffer computation. Individual CAD kernel calls may still block the UI until they return. The last projection cache is invalidated on geometry or projection changes.
+1. Close FreeCAD, move any previous copy outside `Mod`, extract **TechDrawStudio_1.0.0_MOD.zip** so that `Mod/RysunekTechniczny/InitGui.py` exists.
+2. Start FreeCAD, choose **TechDraw Studio**, select the finished solid or Body.
+3. Pick a style, fill **Essential settings**, press the main button. Everything else is under **More settings** and **Advanced**.
+4. Read the operation details and check the drawing before manufacturing.
 
-## Integracja 0.8.3 / Integration 0.8.3
+### Export a sheet or plate
 
-Wersja rozwojowa: dokładniejsza preselekcja kierunków wlotów, współdzielona pamięć BREP w przebiegu opracowania, rejestr dowodów i zapis JSON z okna wyniku. Nie wykonano odbioru natywnego FreeCAD. Pochodzenie: `LICENCJE_INSPIRACJI.md`.
+With TechDraw Studio active, open the drawing tab and choose **Save SVG…**, **PDF…** or **PNG 300 dpi…** at the top right. All eight styles share the folder of your last successful export, including after a restart. Cancelling leaves the folder unchanged. If it disappears, the dialog starts in Documents or your home directory. The paper size determines the output size. Textured prints retain their embedded raster image in PDF and SVG. Keep the FCStd file for editing.
 
-Development release: signed entrance coverage, per-run BREP cache, and evidence ledger JSON export. Native FreeCAD acceptance testing is pending.
+### Poster colour and lettering
 
-## Integracja 0.8.4 / Integration 0.8.4
+Under **Essential settings**, use **Model colour → Choose…** to set the base colour of the poster model. **Use palette** restores the palette. In part-colour modes, this overrides the first palette colour. Shading still applies. Select a coloured model and enable the model in the advanced poster editor if the control is disabled.
 
-Menu **Dane wykonawcze i kontrola** zawiera cztery nowe jawnie uruchamiane narzędzia: audyt minimalnego zestawu istniejących rzutów, rozpoznanie dodatkowych cech (BREP i siatki), sprawdzenie ostatniego zapisu FCStd na kopii oraz uproszczoną ilustrację SVG. Nie usuwają rzutów, nie zmieniają źródła i nie zatwierdzają technologii. Automat nadal domyślnie tworzy jeden arkusz i zachowuje preferencję trzech rzutów. Szczegóły: `TESTY_WYDANIA.md`.
+Use **Typeface and lettering…** to edit each group separately. **Tesla signature** selects Herr Von Muellerhoff and **Tesla figures** selects Pinyon Script. Choose size, width, slant and boldness, enter a sample, then apply and regenerate the plate. The sample text stays in the dialog. **Reset field** resets one group. **Reset all** resets lettering in the current style only. Text shrinks in small fields. Check the report for any omitted data.
 
-The advanced review menu includes minimum-view audit, additional feature recognition, saved-file integrity check on a temporary copy and explicitly simplified SVG illustration. Mesh estimates and proxy geometry are never used as production dimensions. Existing drawing and presentation workflows are unchanged.
-
-## Stabilizacja 0.8.5 / Stabilisation 0.8.5
-
-Bezpieczniejszy audyt rzutów i zapisu, obrócone obrysy siatek oraz ochrona obwiedni uproszczonej ilustracji. Nadal wydanie rozwojowe; natywny odbiór FreeCAD wymagany. / Safer view and save audits, rotated mesh contour diagnostics, and bounding-envelope validation of simplified illustrations. Development release pending native acceptance.
-
-## Stabilizacja 0.8.6 / Stabilisation 0.8.6
-
-PL: Domyślny tytuł nowych rysunków, plansz i plakatów pochodzi z etykiety dokumentu FreeCAD (korzeń drzewa). Pole Nazwa umożliwia własny tytuł. Puste pole przywraca automat. Istniejące tabliczki nie są samoczynnie zmieniane. Zabezpieczono budżet HLR oraz pamięć niekompletnych rzutów.
-
-EN: New drawings and plates use the FreeCAD document label by default. Enter a custom name to override it. The package is complete: no updater is needed.
+Original project code is licensed under MIT. See LICENSE, LICENCJE.md, LICENCJE_INSPIRACJI.md and the bundled font notices.

@@ -1,6 +1,7 @@
 """Półautomatyczny plan całego arkusza, natywne wymiary, bez zmiany modelu.
 Dane z aktualnego BREP i HLR, również głębokości na prostych przekrojach osiowych.
 """
+from rt_zgodnosc import arkusz_widoku
 from rt_zgodnosc import krawedzie_rzutu
 from math import dist, isfinite
 import FreeCAD as App
@@ -406,7 +407,7 @@ def zastosuj_grupy(widoki,wybrane,wpisy):
     for n,para in grupy.items():
         try:
             v=widoki[n]; s=float(v.getScale())
-            page=v.findParentPage() if hasattr(v,'findParentPage') else None
+            page=arkusz_widoku(v)
             if getattr(page,'RTPunktKontrolny',''):
                 from rt_punkt_kontrolny_cad import blokada
                 blokada(page)
@@ -612,7 +613,7 @@ class PlanArkusza:
             o=zaz[0].Object; v=None; baza=None
             if o.isDerivedFrom('TechDraw::DrawPage'): page=o
             elif o.isDerivedFrom('TechDraw::DrawViewPart'):
-                v=o; page=o.findParentPage(); pod=list(zaz[0].SubElementNames)
+                v=o; page=arkusz_widoku(o); pod=list(zaz[0].SubElementNames)
                 if len(pod)==1 and pod[0].startswith('Vertex'): baza=pod[0]
             else: raise ValueError('Zaznaczenie nie należy do arkusza TechDraw.')
             if page is None: raise ValueError('Nie znaleziono arkusza.')

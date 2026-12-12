@@ -22,6 +22,8 @@ class Edytor(Q.QDialog):
         self.karta('Model', 'Automat korzysta z materiału i palety papieru. Wybierz kolorowy model w panelu plakatu. Pióro pozostaje monochromatyczne.')
         self.lista('tryb','Tryb')
         self.lista('paleta','Paleta modelu')
+        self.dodaj('wlasna_barwa','Zastąp pierwszy kolor palety',Q.QCheckBox())
+        self.barwa('barwa_modelu','Kolor modelu')
         self.barwa('kolor','Kolor główny')
         self.barwa('akcent','Drugi kolor części')
         for k,n in [('kat','Kierunek światła'),('wysokosc','Wysokość światła'),('cien','Siła cienia'),('polysk','Połysk'),('jasnosc','Jasność'),('krycie','Krycie'),('kontur','Grubość konturu')]:
@@ -68,6 +70,7 @@ class Edytor(Q.QDialog):
             dol.addWidget(b)
         for k in ('tryb','paleta','pola','liczba','rama'):
             self.pola[k].currentIndexChanged.connect(self.odswiez)
+        self.pola['wlasna_barwa'].toggled.connect(self.odswiez)
         self.wczytaj(dane)
 
     def karta(self,nazwa,opis):
@@ -138,8 +141,12 @@ class Edytor(Q.QDialog):
         reczny=tryb=='Ręczny'
         for k in ('kat','wysokosc','cien','polysk','jasnosc','krycie','kontur','paleta'):
             self.grupy[k].setEnabled(reczny)
-        for k in ('kolor','akcent'):
-            self.grupy[k].setEnabled(reczny and self.pola['paleta'].currentData()=='Własna')
+        zastap=self.pola['wlasna_barwa'].isChecked()
+        self.grupy['wlasna_barwa'].setEnabled(tryb!='Wyłączony')
+        self.grupy['barwa_modelu'].setEnabled(tryb!='Wyłączony' and zastap)
+        wlasna=reczny and self.pola['paleta'].currentData()=='Własna'
+        self.grupy['kolor'].setEnabled(wlasna and not zastap)
+        self.grupy['akcent'].setEnabled(wlasna)
         wlasne=self.pola['pola'].currentData()=='Własne pola'
         for k in ('liczba','obrys','pismo'):
             self.grupy[k].setEnabled(wlasne)
@@ -176,4 +183,5 @@ def edytuj(panel):
     if dialog.exec_():
         panel.stylizacja=dialog.dane()
         panel.pref.SetString('StylizacjaPlakatu1',json.dumps(panel.stylizacja))
+        panel.odswiez_barwe()
         panel.zaplanuj_podglad()

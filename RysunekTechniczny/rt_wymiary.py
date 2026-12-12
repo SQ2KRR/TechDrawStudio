@@ -1,4 +1,5 @@
 """Natywne wymiary TechDraw: gabaryty, rozpoznawanie wskazanej krawędzi i ustawienia wymiarowania."""
+from rt_zgodnosc import arkusz_widoku
 from rt_zgodnosc import krawedzie_rzutu
 import math
 import os
@@ -127,7 +128,7 @@ def nowy_gabaryt(doc, v, k, nazwa):
     # tekstowego. Pusty pod-element oznacza całą obwiednię widoku, nie atrapę.
     if k not in (0, 1):
         raise ValueError('Nieprawidłowy kierunek gabarytu.')
-    page = v.findParentPage()
+    page = arkusz_widoku(v)
     if (page is None or page.Document.Name != doc.Name or v.Document.Name != doc.Name
             or not ten_sam(doc.getObject(v.Name), v) or not ten_sam(doc.getObject(page.Name), page)):
         raise ValueError('Widok lub arkusz nie należy do wskazanego dokumentu.')

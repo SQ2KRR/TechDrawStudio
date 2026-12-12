@@ -315,10 +315,10 @@ def surface(panel,pref):
     schemat.setToolTip(tlumacz('Schemat wymiarów, nie render wyniku CAD.','Dimension diagram, not a CAD result.'))
     r,_=panel.formularz.getWidgetPosition(panel.pola['podzialka']); panel.formularz.insertRow(r,schemat)
     def rysuj(*_):
-        p=paleta(panel.precision.motyw.currentData()); a=p['accent']; k=p['muted']
+        p=paleta(panel.precision.motyw.currentData()); a=p['accent']; k=p['muted']; tusz=p['ink']
         P=panel.pola['podzialka'].value(); h=panel.pola['amplituda'].value()
         # Zarys poglądowy: nie przedstawia rzeczywistej funkcji aktualnego wzoru.
-        svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="240" height="84" viewBox="0 0 240 84"><path d="M12 66H25L50 35L75 66H105L130 35L155 66H185" fill="none" stroke="{k}" stroke-width="1.5"/><g stroke="{a}" fill="none"><path d="M50 33V14M130 33V14M50 20H130M55 17L50 20L55 23M125 17L130 20L125 23M158 35H182M158 66H182M177 35V66M174 40L177 35L180 40M174 61L177 66L180 61"/></g><g font-family="sans-serif" font-size="11" fill="{p['ink']}"><text x="90" y="12" text-anchor="middle">P {P:.2f} mm</text><text x="183" y="54">{h:.2f}</text><text x="183" y="66">mm</text></g></svg>'
+        svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="240" height="84" viewBox="0 0 240 84"><path d="M12 66H25L50 35L75 66H105L130 35L155 66H185" fill="none" stroke="{k}" stroke-width="1.5"/><g stroke="{a}" fill="none"><path d="M50 33V14M130 33V14M50 20H130M55 17L50 20L55 23M125 17L130 20L125 23M158 35H182M158 66H182M177 35V66M174 40L177 35L180 40M174 61L177 66L180 61"/></g><g font-family="sans-serif" font-size="11" fill="{tusz}"><text x="90" y="12" text-anchor="middle">P {P:.2f} mm</text><text x="183" y="54">{h:.2f}</text><text x="183" y="66">mm</text></g></svg>'
         renderer=QtSvg.QSvgRenderer(C.QByteArray(svg.encode('utf-8'))); pix=G.QPixmap(480,168); pix.setDevicePixelRatio(2); pix.fill(C.Qt.transparent)
         painter=G.QPainter(pix)
         try: renderer.render(painter)

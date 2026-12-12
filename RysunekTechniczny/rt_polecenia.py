@@ -91,6 +91,16 @@ def rozmiary(obs, n, x):
     return obwiednia_rzutu([ksztalt_globalny(o) for o in obs], n, x)
 
 
+def etykieta_bez_numeru(doc,tekst):
+    """TechDraw rysuje etykietę przekroju pod widokiem, a FreeCAD wymaga etykiet
+    unikalnych w dokumencie i dopisuje „001”. Kolejny arkusz tego samego modelu
+    dostaje więc niewidoczną różnicę (spację na końcu), a nie „Przekrój A–A001”."""
+    zajete={o.Label for o in doc.Objects}
+    wynik=tekst
+    while wynik in zajete and len(wynik)<len(tekst)+40: wynik+=' '
+    return wynik
+
+
 def sekcja(doc,page,baza,obs,normalna,poziom,pozycja,symbol,x,y,skala):
     s=doc.addObject('TechDraw::DrawViewSection','Przekroj')
     page.addView(s)
@@ -99,7 +109,7 @@ def sekcja(doc,page,baza,obs,normalna,poziom,pozycja,symbol,x,y,skala):
     s.SectionNormal=normalna; s.XDirection=poziom; s.SectionOrigin=pozycja
     if 'SectionDirection' in s.PropertiesList:
         ustaw_enum(s, 'SectionDirection', 'Aligned')
-    s.SectionSymbol=symbol; s.Label='Przekrój '+symbol+'–'+symbol
+    s.SectionSymbol=symbol; s.Label=etykieta_bez_numeru(doc,'Przekrój '+symbol+'–'+symbol)
     ustaw_enum(s, 'ScaleType', 'Custom'); s.Scale=skala; s.X=x; s.Y=y
     if 'CutSurfaceDisplay' in s.PropertiesList: ustaw_enum(s, 'CutSurfaceDisplay', 'SvgHatch')
     return s

@@ -15,7 +15,8 @@ def rozloz_bryly(obs, ksztalty):
             bryly.append(b)
             nazwy.append(str(ob.Label)+(f' / {i}' if len(ks.Solids)>1 else ''))
     if not bryly: raise ValueError('Plakat wymaga rzeczywistych brył zamkniętych.')
-    return bryly, tuple(nazwy)
+    from rt_cechy_planszy import czytelne_nazwy
+    return bryly, czytelne_nazwy(nazwy)
 
 
 def przekroj_przestrzenny(ks,n,x,rodzaj,procent,postep=None):

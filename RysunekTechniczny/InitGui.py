@@ -1,19 +1,31 @@
 import FreeCADGui as Gui
-from rt_jezyk import tr
 
 
 class RysunekTechnicznyWorkbench(Gui.Workbench):
-    MenuText = tr('Rysunek techniczny')
-    ToolTip = tr('Automatyczne rysunki wykonawcze na natywnym TechDraw')
+    # Aby środowisko pojawiło się na liście także przy usterce zasobów,
+    # na etapie rejestracji potrzebne są jedynie FreeCADGui i biblioteka standardowa.
+    MenuText = 'TechDraw Studio'
+    ToolTip = 'Automatyczne rysunki wykonawcze na natywnym TechDraw'
+    WersjaStudio = '1.0.0'
 
     def __init__(self):
-        # InitGui.py jest wykonywany bez __file__; ścieżkę bierzemy z lekkiego modułu dodatku.
+        # FreeCAD kompiluje InitGui.py z pełną ścieżką. Globalne __file__
+        # nie jest gwarantowane, a przy starcie z makra wskazuje inny plik.
         import os
-        import rt_uklad
-        self.__class__.Icon = os.path.join(os.path.dirname(rt_uklad.__file__), 'ikona.svg')
+        plik = type(self).__init__.__code__.co_filename
+        self.katalog_studio = os.path.dirname(os.path.abspath(plik))
+        type(self).Icon = os.path.join(self.katalog_studio, 'ikona.svg')
 
     def Initialize(self):
         import FreeCADGui as Gui
+        import os
+        import sys
+        # Przy ręcznym uruchomieniu katalog dodatku może jeszcze nie
+        # występować na liście ścieżek Pythona.
+        klucz = os.path.normcase(os.path.realpath(self.katalog_studio))
+        if not any(os.path.normcase(os.path.realpath(p)) == klucz for p in sys.path if isinstance(p, str)):
+            sys.path.insert(0, self.katalog_studio)
+        from rt_jezyk import tr
         from rt_informacje import PolecenieInformacji
         import rt_polecenia
         polecenia = rt_polecenia.rejestruj()
@@ -58,12 +70,13 @@ class RysunekTechnicznyWorkbench(Gui.Workbench):
         return 'Gui::PythonWorkbench'
 
 
-# Zarejestruj zasoby przed utworzeniem panelu i otwarciem arkuszy.
+# W starszej wersji błędy zależności mogły zatrzymać wykonanie przed tym krokiem.
+Gui.addWorkbench(RysunekTechnicznyWorkbench())
+
+# Pisma są używane również przy otwieraniu istniejących arkuszy.
 try:
     from rt_kreslarskie_1931 import rejestruj
     rejestruj()
 except Exception as e:
     import FreeCAD as App
     App.Console.PrintWarning('Brak pisma kreślarskiego STUDIO: '+str(e)+'\n')
-
-Gui.addWorkbench(RysunekTechnicznyWorkbench())

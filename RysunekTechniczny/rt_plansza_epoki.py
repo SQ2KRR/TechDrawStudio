@@ -50,6 +50,10 @@ class Opcje:
     kolor_modelu: str = 'pioro'  # pioro, jednolity, czesci
     kompozycja_plakatu: str = 'auto'  # auto, klasyczna, centralna
     stylizacja: dict = field(default_factory=dict)
+    # Pismo opisów: 'pioro' — rysowane piórem atlasy STUDIO (domyślne, jak w wersjach 0.7–0.8),
+    # 'druk' — klasyczne kroje drukarskie OFL (Old Standard, Fondamento).
+    pismo: str = 'pioro'
+    typografia: dict = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -301,6 +305,8 @@ class Liternictwo:
         self.pioro = PioroEpoki()
         self.ttf = ttf
         self._edison = None
+        self.typografia = {}
+        self.tryb = 'pioro'  # ustawia Plansza z Opcje.pismo przed rysowaniem
         if ttf is not None:
             from rt_podpis_odreczny import Podpis
             self.reka = Podpis()
@@ -313,22 +319,50 @@ class Liternictwo:
             self._edison = TypografiaEdisona()
         return self._edison
 
+    def wlasny(self, styl, rola, tekst, x, y, rozmiar, kolor, wyrownanie='left', limit=None, obrot=0.):
+        if not self.typografia:
+            return None
+        from rt_pismo_wlasne import renderuj
+        return renderuj(self, styl, rola, tekst, x, y, rozmiar, kolor, wyrownanie, limit, obrot)
+
+    def interlinia(self):
+        return self.typografia.get('opis', {}).get('rozmiar', 100) / 100.
+
     def napis(self, styl, rola, tekst, x, y, rozmiar, kolor, wyrownanie='left', limit=None, minimum=None):
+        w = self.wlasny(styl, rola, tekst, x, y, rozmiar, kolor, wyrownanie, limit)
+        if w is not None:
+            return w
+        return self.napis_bazowy(styl, rola, tekst, x, y, rozmiar, kolor, wyrownanie, limit, minimum)
+
+    def napis_bazowy(self, styl, rola, tekst, x, y, rozmiar, kolor, wyrownanie='left', limit=None, minimum=None):
         minimum = minimum or rozmiar * .62
+        if styl == 'edison' and self.tryb == 'druk' and self.ttf is not None and rola != 'fig':
+            # Tryb druku: antykwa Old Standard jak u Tesli; „Fig.” zostaje z atlasu Edisona.
+            ttf_rola = {'tytul': 'naglowek', 'meta': 'metadane', 'numer': 'naglowek',
+                        'litera': 'figura', 'notatka': 'dane'}[rola]
+            try:
+                return self.ttf.renderuj('tesla', ttf_rola, tekst, x, y, kolor=kolor, wyrownanie=wyrownanie,
+                                         limit_mm=limit, rozmiar_mm=rozmiar, minimum_mm=minimum)
+            except (RuntimeError, OSError):
+                pass
         if styl == 'edison':
             # Edison 1880: nagłówek i numer składane antykwą, nie groteską.
             rola_e = {'tytul': 'naglowek', 'meta': 'naglowek', 'numer': 'naglowek', 'fig': 'figura',
                       'litera': 'odnosnik', 'notatka': 'dane'}[rola]
             return self.edison().renderuj('edison', rola_e, tekst, x, y, kolor=kolor, wyrownanie=wyrownanie,
                                           limit_mm=limit, rozmiar_mm=rozmiar, minimum_mm=minimum)
+        druk = self.tryb == 'druk'
         if styl == 'tesla':
             ttf_rola = {'tytul': 'naglowek', 'meta': 'metadane', 'numer': 'naglowek', 'fig': 'notatka',
                         'litera': 'figura', 'notatka': 'dane'}[rola]
             atlas = {'tytul': 'tesla_druk_proba', 'meta': 'tesla_druk_proba', 'numer': 'tesla_druk_proba',
                      'fig': 'tesla_figura', 'litera': 'tesla_odnosnik', 'notatka': 'tesla_druk_proba'}[rola]
+            # „Fig:1.” kaligrafią (Pinyon Script) w obu trybach — znak rozpoznawczy arkuszy 1888.
+            if not druk and rola != 'fig':
+                ttf_rola = None
         else:
-            # Fondamento (kursywa kancelaryjna) bliższa pismu kodeksów niż atlas STUDIO.
-            ttf_rola = 'notatka'
+            # Leonardo: pióro STUDIO (rysowane litery kodeksu) albo kursywa Fondamento w trybie druku.
+            ttf_rola = 'notatka' if druk else None
             atlas = 'leonardo_pioro'
         if self.ttf is not None and ttf_rola is not None:
             try:
@@ -340,6 +374,12 @@ class Liternictwo:
                                    limit_mm=limit, rozmiar_mm=rozmiar, minimum_mm=minimum)
 
     def podpis(self, tekst, x, y, rozmiar, kolor, wyrownanie='left', limit=None, nachylenie=0.):
+        w = self.wlasny('patent', 'podpis', tekst, x, y, rozmiar, kolor, wyrownanie, limit, nachylenie)
+        if w is not None:
+            return w
+        return self.podpis_bazowy(tekst, x, y, rozmiar, kolor, wyrownanie, limit, nachylenie)
+
+    def podpis_bazowy(self, tekst, x, y, rozmiar, kolor, wyrownanie='left', limit=None, nachylenie=0.):
         """Podpis odręczny; bez Qt — atlas wektorowy (polskie litery bez znaków diakrytycznych)."""
         if self.reka is not None:
             try:
@@ -361,11 +401,15 @@ class Liternictwo:
 
     def rozstrzelony(self, styl, rola, tekst, x, y, rozmiar, kolor, odstep, wyrownanie='center', limit=None):
         """Wersaliki rozstrzelone jak w nagłówkach patentowych (znak po znaku)."""
+        # Po zmianie kroju zachowaj łączenia liter pisma ręcznego w całym wyrazie.
+        w = self.wlasny(styl, 'tytul', tekst, x, y, rozmiar, kolor, wyrownanie, limit)
+        if w is not None:
+            return w.svg, w.szerokosc_mm
         szer = []; elementy = []
         for z in tekst:
             if z == ' ':
                 szer.append(rozmiar * .32); elementy.append(None); continue
-            w = self.napis(styl, rola, z, 0, 0, rozmiar, kolor)
+            w = self.napis_bazowy(styl, rola, z, 0, 0, rozmiar, kolor)
             szer.append(w.szerokosc_mm); elementy.append(z)
         calosc = sum(szer) + odstep * (len(szer) - 1)
         if limit is not None and calosc > limit:
@@ -375,7 +419,7 @@ class Liternictwo:
         svg = []
         for z, sz in zip(elementy, szer):
             if z is not None:
-                svg.append(self.napis(styl, rola, z, xx, y, rozmiar, kolor).svg)
+                svg.append(self.napis_bazowy(styl, rola, z, xx, y, rozmiar, kolor).svg)
             xx += sz + odstep
         # Etykieta całego napisu: czytniki i wyszukiwanie widzą słowo, nie litery.
         return f'<g aria-label="{escape(tekst, {chr(34): "&quot;"})}">' + ''.join(svg) + '</g>', calosc
@@ -393,6 +437,8 @@ class Wynik:
 
 
 class Plansza:
+    styl_pisma = None
+
     def __init__(self, figury, styl, dane, opcje, liternictwo, postep=None):
         if styl not in STYLE:
             raise ValueError('Nieznany styl planszy: ' + str(styl))
@@ -403,7 +449,14 @@ class Plansza:
         if opcje.jezyk not in ETYKIETY:
             raise ValueError('Nieznany język opisów planszy: ' + str(opcje.jezyk))
         self.figury = list(figury); self.styl = styl; self.dane = dict(dane or {})
-        self.opcje = opcje; self.lit = liternictwo; self.postep = postep
+        # Bufor krojów jest wspólny, ustawienia pisma należą tylko do tej planszy.
+        from copy import copy
+        from rt_pismo_wlasne import ustawienia
+        self.opcje = opcje
+        self.postep = postep
+        self.lit = copy(liternictwo)
+        self.lit.typografia = ustawienia(opcje.typografia, self.styl_pisma or styl)
+        self.lit.tryb = 'druk' if getattr(opcje, 'pismo', 'pioro') == 'druk' else 'pioro'
         self.bufory = {}
         self.teksty = teksty_epoki(styl, self.dane, opcje.teksty, opcje.jezyk)
         self.etykiety = dict(ETYKIETY[opcje.jezyk])
@@ -415,6 +468,7 @@ class Plansza:
         a, b = FORMATY[opcje.format]
         self.W, self.H = (b, a) if opcje.pion else (a, b)
         self.k = min(self.W, self.H) / 210  # skala grubości względem A4
+        self.uzyte_litery = set()  # opisy cech, które dostały literę na rysunku
         self.pioro = PIORA[styl]
         self.tusz = self.pioro.tusz
         self.warstwy = {n: [] for n in ('papier', 'konstrukcja', 'przekroj', 'forma', 'ukryte', 'kreski',
@@ -692,6 +746,7 @@ class Plansza:
             lx, ly, kx, ky = pozycja
             litera = self.litery[opis]
             uzyte.add(opis); n += 1
+            self.uzyte_litery.add(opis)
             i, j = bufor.na_piksel(ax, ay); r = int(3 * bufor.k)
             zakazane[max(0, int(j) - r):int(j) + r, max(0, int(i) - r):int(i) + r] = True
             self._rysuj_odnosnik((ax, ay), (kx, ky), litera, lx, ly, rozmiar)
@@ -702,7 +757,9 @@ class Plansza:
         import numpy as np
         wys = rozmiar * .75; szer = rozmiar * .75
         najlepszy = None
-        for r in (5., 7., 9.5, 12.5, 16.):
+        # Duży widok główny plakatu: kotwica bywa dalej od sylwetki niż 16 mm,
+        # więc dalsze promienie są potrzebne, by litera w ogóle znalazła miejsce.
+        for r in (5., 7., 9.5, 12.5, 16., 21., 27., 35.):
             r *= self.k
             for i in range(24):
                 kat = i * pi / 12 + (pi / 24 if int(r) % 2 else 0)
@@ -773,7 +830,7 @@ class Plansza:
         etyk = (9.5 if tesla else 8.) * k
         # Wydzielony pas danych technologicznych, poza polem figur i podpisów.
         if self.technologia:
-            roz=3.0*k; krok=roz*1.35; szer=W-2*m
+            roz=3.0*k; krok=roz*1.35*self.lit.interlinia(); szer=W-2*m
             linie=[]
             for opis in self.technologia:
                 l=''
@@ -814,12 +871,15 @@ class Plansza:
         s = self.styl; tesla = s == 'tesla'
         y = 8.5 * k
         if t['model']:
-            self._dodaj(lit.napis(s, 'meta', t['model'], tx, y, 4.1 * k, tusz))
+            self._dodaj(lit.napis(s, 'meta', t['model'], tx, y, 4.1 * k, tusz, limit=W/2-tx if 'opis' in lit.typografia else None))
         if t['arkusze']:
-            self._dodaj(lit.napis(s, 'meta', t['arkusze'], W - tx, y, 4.1 * k, tusz, 'right'))
+            self._dodaj(lit.napis(s, 'meta', t['arkusze'], W - tx, y, 4.1 * k, tusz, 'right', limit=W/2-tx if 'opis' in lit.typografia else None))
         y += 6. * k
+        pisane = lit.typografia.get('tytul', {}).get('kroj') in ('autograf', 'kaligrafia', 'leonardo_pioro')
         if t['naglowek']:
             naz = t['naglowek']
+            if pisane and not self.opcje.teksty.get('naglowek') and t['wynalazca']:
+                naz = t['wynalazca']
             if tesla:
                 svg, _ = lit.rozstrzelony(s, 'tytul', naz, W / 2, y, 5.3 * k, tusz, .5 * k, limit=W - 2 * tx)
                 self.warstwy['napisy'].append(svg)
@@ -828,7 +888,7 @@ class Plansza:
         y += 6.6 * k
         if t['tytul']:
             if tesla:
-                svg, _ = lit.rozstrzelony(s, 'meta', _kropka(t['tytul'].upper()), W / 2, y, 4.1 * k, tusz, .36 * k,
+                svg, _ = lit.rozstrzelony(s, 'meta', _kropka(t['tytul'] if pisane else t['tytul'].upper()), W / 2, y, 4.1 * k, tusz, .36 * k,
                                           limit=W - 2 * tx)
                 self.warstwy['napisy'].append(svg)
             else:
@@ -915,10 +975,12 @@ class Plansza:
         if not tekst: return
         if self.styl == 'tesla':
             x = pole.cx - pole.w * .12; y = pole.cy - pole.h / 2 - 4. * k
-            w = self.lit.napis('tesla', 'fig', tekst, x, y, 9.2 * k, self.tusz, 'center')
+            w = self.lit.napis('tesla', 'fig', tekst, x, y, 9.2 * k, self.tusz, 'center',
+                               limit=pole.w if 'figura' in self.lit.typografia else None)
         else:
             x = pole.cx; y = pole.cy - pole.h / 2 - 3.4 * k
-            w = self.lit.napis('edison', 'fig', tekst, x, y, 5.6 * k, self.tusz, 'center')
+            w = self.lit.napis('edison', 'fig', tekst, x, y, 5.6 * k, self.tusz, 'center',
+                               limit=pole.w if 'figura' in self.lit.typografia else None)
         self.warstwy['napisy'].append(w.svg); self.zajete.append(_obw(w, 2.5 * k))
 
     # ------------------------------------------------ Leonardo
@@ -933,7 +995,7 @@ class Plansza:
                                          odstep=9. * k, margines=6. * k, udzial=.5)
         y = H - m + 1.5 * k
         if podpis:
-            self.napis_leonarda(podpis, m + 4 * k, y, 5.2 * k, 'left')
+            self.napis_leonarda(podpis, m + 4 * k, y, 5.2 * k, 'left', podpis=True)
         if self.teksty['slogan']:
             self.napis_leonarda(self.teksty['slogan'], W - m - 4 * k, y, 3.7 * k, 'right')
         self.przygotuj_bufory(pola)
@@ -948,10 +1010,13 @@ class Plansza:
             self.odnosniki(f, mapa, bufor, [r for j, r in enumerate(prostokaty) if j != i])
         self.notatki(wolne)
 
-    def napis_leonarda(self, tekst, x, y, rozmiar, wyrownanie):
+    def napis_leonarda(self, tekst, x, y, rozmiar, wyrownanie, podpis=False):
         """Wiersz pismem Leonarda; przy piśmie lustrzanym odbity w miejscu (oś — środek napisu)."""
-        w = self.lit.napis('leonardo', 'notatka', tekst, x, y, rozmiar, self.tusz, wyrownanie,
-                           limit=self.W * .45, minimum=rozmiar * .7)
+        rola = 'podpis' if podpis else 'notatka'
+        w = self.lit.wlasny('leonardo', rola, tekst, x, y, rozmiar, self.tusz, wyrownanie, self.W * .45)
+        if w is None:
+            w = self.lit.napis_bazowy('leonardo', 'notatka', tekst, x, y, rozmiar, self.tusz, wyrownanie,
+                                       limit=self.W * .45, minimum=rozmiar * .7)
         svg = w.svg
         if self.opcje.lustro:
             bx, _, bw, _ = w.obwiednia_mm
@@ -1190,7 +1255,7 @@ class Plansza:
         if not brak_danych(d.get('Material')):
             zdania.append('Materiał: ' + str(d['Material']).strip() + '.')
         for opis in d.get('_opis', ()):
-            zdania.append(str(opis))
+            zdania.append(skroc_wyliczenie(str(opis)))
         domyslne = {'notatki': ' '.join(zdania),
                     'legenda': ' '.join(f'{a} — {b}.' for a, b in self.legenda_liter),
                     'data_leonarda': data_slownie(d.get('Data')) + '.' if not _puste(d.get('Data')) else ''}
@@ -1199,7 +1264,7 @@ class Plansza:
             tekst = dom if not wpis else '' if _puste(wpis) else wpis
             self.teksty[pole] = tekst
             if tekst: bloki.extend(t for t in tekst.splitlines() if t.strip())
-        rozmiar = 4.1 * k; krok = rozmiar * 1.18
+        rozmiar = 4.1 * k; krok = rozmiar * 1.18 * self.lit.interlinia()
         # Tekst „płynie” przez wolne pola jak w kodeksie: od największego pola,
         # akapity kolejno; każde pole wypełniamy tyle, ile się mieści.
         wolne = [r for r in sorted(wolne, key=lambda r: -r[2] * r[3]) if r[2] >= 38 * k and r[3] >= krok * 2.2]
@@ -1218,6 +1283,18 @@ class Plansza:
                     if len(linie) < miejsce:
                         linie.append('')  # odstęp między akapitami
                 else:
+                    # Dzielimy na granicy zdania, by „Gabaryt 103 ×” nie urwał się w pół liczby.
+                    zdania = re.split(r'(?<=\.)\s+', akapity[0])
+                    ile = 0
+                    for n in range(len(zdania) - 1, 0, -1):
+                        if len(self._zawin(' '.join(zdania[:n]), szer, rozmiar)) <= wolne_wiersze:
+                            ile = n; break
+                    if ile:
+                        linie.extend(self._zawin(' '.join(zdania[:ile]), szer, rozmiar))
+                        akapity[0] = ' '.join(zdania[ile:])
+                        break
+                    if linie:
+                        break  # całe zdanie zacznie się w następnym polu
                     linie.extend(zaw[:wolne_wiersze]); akapity[0] = ' '.join(zaw[wolne_wiersze:])
             while linie and not linie[-1]:
                 linie.pop()
@@ -1229,7 +1306,7 @@ class Plansza:
                 if l:
                     # Prawy brzeg wyrównany jak w kodeksie (pisane od prawej do lewej).
                     wyn = self.lit.napis('leonardo', 'notatka', l, x0 + szer, y0 + i * krok, rozmiar, self.tusz,
-                                         'right', minimum=rozmiar * .8)
+                                         'right', limit=szer if 'opis' in self.lit.typografia else None, minimum=rozmiar * .8)
                     grupa.append(wyn.svg)
             tekst = ''.join(grupa)
             if self.opcje.lustro:
@@ -1254,6 +1331,18 @@ class Plansza:
         if l:
             linie.append(l)
         return linie
+
+
+def skroc_wyliczenie(zdanie, najwiecej=8):
+    """„Czopy: Ø116, Ø70, … (19 pozycji)” → pierwsze pozycje i wielokropek.
+
+    Pełna lista zostaje w raporcie; na planszy długie wyliczenie zjada miejsce na ważniejsze dane.
+    """
+    glowa, _, lista = zdanie.rstrip('.').partition(': ')
+    pozycje = lista.split(', ') if lista else []
+    if len(pozycje) <= najwiecej:
+        return zdanie
+    return glowa + ': ' + ', '.join(pozycje[:najwiecej]) + ' …'
 
 
 def cecha_technologiczna(opis):

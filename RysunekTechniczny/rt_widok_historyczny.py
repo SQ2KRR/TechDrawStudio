@@ -4,6 +4,7 @@ from PySide import QtCore, QtGui, QtSvg, QtWidgets as Q
 import FreeCAD as App
 import FreeCADGui as Gui
 from rt_plansza_historyczna import zapisz
+from rt_eksport import FORMATY, dialog_zapisu, rozmiar_mm
 
 NAZWA='RTStudioPlanszaHistoryczna'
 
@@ -71,10 +72,7 @@ class Plansza(Q.QWidget):
         self.svg_zrodla=svg_zrodla; self.faktura=65
         u=Q.QVBoxLayout(self); u.setContentsMargins(5,5,5,5)
         g=Q.QHBoxLayout(); g.addWidget(Q.QLabel(tr('Plansza epoki')),1)
-        b=Q.QPushButton(tr('Zapisz SVG…' if svg else 'Zapisz PNG…')); b.clicked.connect(self.zapis); g.addWidget(b)
-        if svg:
-            b=Q.QPushButton(tr('PDF…')); b.setToolTip(tr('Wektorowy PDF w formacie planszy (do druku).')); b.clicked.connect(self.zapis_pdf); g.addWidget(b)
-            b=Q.QPushButton(tr('PNG 300 dpi…')); b.clicked.connect(self.zapis_png); g.addWidget(b)
+        przyciski_zapisu(g, self.eksportuj)
         if raport is not None:
             b=Q.QPushButton(tr('Raport')); b.clicked.connect(lambda:raport.show()); g.addWidget(b)
         u.addLayout(g)
@@ -113,26 +111,63 @@ class Plansza(Q.QWidget):
         if not self.ma_arkusz: return
         try: pokaz_wykonawczy(self.doc,self.nazwa)
         except Exception as e: Q.QMessageBox.warning(self,tr('Rysunek wykonawczy'),tr(str(e)))
-    def zapis_pdf(self):
-        cel,_=Q.QFileDialog.getSaveFileName(self,tr('Plansza PDF'),self.nazwa+'_'+self.styl+'.pdf','PDF (*.pdf)')
-        if not cel: return
-        try: zapisz_pdf(self.svg,cel)
-        except Exception as e: Q.QMessageBox.warning(self,tr('Nie zapisano PDF'),tr(str(e)))
-    def zapis_png(self):
-        cel,_=Q.QFileDialog.getSaveFileName(self,tr('Plansza PNG'),self.nazwa+'_'+self.styl+'.png','PNG (*.png)')
-        if not cel: return
-        try: zapisz_png(self.svg,cel,300)
-        except Exception as e: Q.QMessageBox.warning(self,tr('Nie zapisano PNG'),tr(str(e)))
-    def zapis(self):
-        ext='svg' if self.svg else 'png'
-        cel,_=Q.QFileDialog.getSaveFileName(self,tr('Zapis planszy'),self.nazwa+'_'+self.styl+'.'+ext,ext.upper()+' (*.'+ext+')')
-        if not cel: return
-        try:
-            if self.svg: zapisz(cel,self.svg)
+    def eksportuj(self, format_pliku):
+        def wykonaj(plik):
+            if self.svg:
+                if format_pliku == 'svg':
+                    zapisz(plik, self.svg)
+                elif format_pliku == 'pdf':
+                    zapisz_pdf(self.svg, plik)
+                else:
+                    zapisz_png(self.svg, plik, 300)
             else:
-                from rt_odbitka_epoki import zapisz_png, obraz_qt
-                zapisz_png(obraz_qt(self.svg_zrodla,self.styl,300,self.faktura) if self.svg_zrodla else self.img,cel)
-        except Exception as e: Q.QMessageBox.warning(self,tr('Nie zapisano planszy'),tr(str(e)))
+                from rt_odbitka_epoki import obraz_qt
+                img = obraz_qt(self.svg_zrodla,self.styl,300,self.faktura) if self.svg_zrodla else self.img
+                zapisz_odbitke(img, self.svg_zrodla, plik, format_pliku)
+        try:
+            return dialog_zapisu(self, self.nazwa+'_'+self.styl, format_pliku, wykonaj)
+        except Exception as blad:
+            Q.QMessageBox.warning(self, tr('Nie zapisano planszy'), tr(str(blad)))
+
+    def zapis_pdf(self):
+        return self.eksportuj('pdf')
+
+    def zapis_png(self):
+        return self.eksportuj('png')
+
+    def zapis(self):
+        return self.eksportuj('svg' if self.svg else 'png')
+
+
+def przyciski_zapisu(uklad, akcja):
+    for klucz, tekst in FORMATY:
+        b = Q.QPushButton(tr(tekst))
+        b.setObjectName('RTZapis_'+klucz)
+        b.clicked.connect(lambda _=False, k=klucz: akcja(k))
+        uklad.addWidget(b)
+
+
+def zapisz_odbitke(img, zrodlo, cel, format_pliku):
+    """Zachowaj ziarno i barwę odbitki również w PDF i samodzielnym SVG."""
+    from rt_odbitka_epoki import zapisz_png as zapisz_obraz
+    if format_pliku == 'png':
+        return zapisz_obraz(img, cel)
+    if zrodlo:
+        w, h = rozmiar_mm(zrodlo)
+    else:
+        w = img.width()*1000/max(1,img.dotsPerMeterX())
+        h = img.height()*1000/max(1,img.dotsPerMeterY())
+    if format_pliku == 'pdf':
+        return drukuj_pdf(cel, w, h, lambda p, pole: p.drawImage(pole, img))
+    bufor = QtCore.QBuffer()
+    if not bufor.open(QtCore.QIODevice.WriteOnly) or not img.save(bufor,'PNG'):
+        raise OSError(tr('Nie udało się zakodować PNG.'))
+    obraz = bytes(bufor.data().toBase64()).decode('ascii')
+    bufor.close()
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+           f'width="{w:g}mm" height="{h:g}mm" viewBox="0 0 {w:g} {h:g}">'
+           f'<image width="{w:g}" height="{h:g}" xlink:href="data:image/png;base64,{obraz}"/></svg>')
+    return zapisz(cel, svg)
 
 
 def miniatura(page,svg=None):
@@ -160,23 +195,41 @@ def aktywuj(sub):
     sub.showMaximized(); mdi.setActiveSubWindow(sub); sub.widget().setFocus(QtCore.Qt.OtherFocusReason)
 
 
-def zapisz_pdf(svg,cel):
-    """Wektorowy PDF: QSvgRenderer na QPdfWriter, rozmiar strony = viewBox w mm."""
+def zapisz_pdf(svg,cel,*,papier_mm=None):
+    """Wektorowy wydruk. Tylko własne plansze mają viewBox bezpośrednio w mm."""
     r=svg_renderer(svg); vb=r.viewBoxF()
+    w, h = papier_mm or (vb.width(), vb.height())
+    return drukuj_pdf(cel, w, h, lambda p, pole: r.render(p, pole))
+
+
+def drukuj_pdf(cel, w, h, rysuj):
     if not str(cel).lower().endswith('.pdf'): raise ValueError('Wymagany plik PDF.')
     pisarz=QtGui.QPdfWriter(str(cel)); pisarz.setResolution(300)
-    rozmiar=QtGui.QPageSize(QtCore.QSizeF(vb.width(),vb.height()),QtGui.QPageSize.Millimeter)
-    pisarz.setPageSize(rozmiar); pisarz.setPageMargins(QtCore.QMarginsF(0,0,0,0))
-    p=QtGui.QPainter(pisarz)
-    try: r.render(p,QtCore.QRectF(0,0,pisarz.width(),pisarz.height()))
+    # W PySide2 setPageSize przyjmuje tylko stare wyliczenie formatów.
+    # QPageLayout działa dla obu generacji Qt i zachowuje kierunek papieru.
+    rozmiar = QtGui.QPageSize(QtCore.QSizeF(min(w, h), max(w, h)), QtGui.QPageSize.Millimeter)
+    kierunek = QtGui.QPageLayout.Landscape if w > h else QtGui.QPageLayout.Portrait
+    uklad = QtGui.QPageLayout(rozmiar, kierunek, QtCore.QMarginsF(0, 0, 0, 0), QtGui.QPageLayout.Millimeter)
+    if not pisarz.setPageLayout(uklad):
+        raise ValueError('Nie można ustawić rozmiaru strony PDF.')
+    p = QtGui.QPainter(pisarz)
+    if not p.isActive():
+        raise OSError('Nie można otworzyć pliku PDF do zapisu.')
+    try: rysuj(p,QtCore.QRectF(0,0,pisarz.width(),pisarz.height()))
     finally: p.end()
     return str(cel)
 
 
-def zapisz_png(svg,cel,dpi=300):
+def zapisz_png(svg,cel,dpi=300,*,papier_mm=None):
     r=svg_renderer(svg); vb=r.viewBoxF()
-    w=round(vb.width()/25.4*dpi); h=round(vb.height()/25.4*dpi)
-    img=QtGui.QImage(w,h,QtGui.QImage.Format_RGB32); img.fill(QtCore.Qt.white)
+    szer, wys = papier_mm or (vb.width(), vb.height())
+    w=round(szer/25.4*dpi); h=round(wys/25.4*dpi)
+    if min(w,h) <= 0 or w*h > 100_000_000:
+        raise ValueError(tr('Nieprawidłowy lub zbyt duży rozmiar PNG.'))
+    img=QtGui.QImage(w,h,QtGui.QImage.Format_RGB32)
+    if img.isNull():
+        raise MemoryError(tr('Brak pamięci na obraz PNG.'))
+    img.fill(QtCore.Qt.white)
     img.setDotsPerMeterX(round(dpi/0.0254)); img.setDotsPerMeterY(round(dpi/0.0254))
     p=QtGui.QPainter(img); p.setRenderHint(QtGui.QPainter.Antialiasing); p.setRenderHint(QtGui.QPainter.SmoothPixmapTransform)
     try: r.render(p)

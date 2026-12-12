@@ -1,6 +1,7 @@
 """Jawny zestaw natywnych rzutów na NOWYM arkuszu. Pierwszy kąt.
 Nie zmieniamy istniejących referencji ani wymiarów. Plan można testować bez CAD.
 """
+from rt_zgodnosc import arkusz_widoku
 from math import isfinite, dist
 from rt_geometria import skalarny, wektorowy
 from rt_uklad import FORMATY, skale_stylu, STYLE, rozmiar_tabliczki
@@ -197,7 +198,7 @@ def dodaj_do_arkusza(strona, kierunki, *, ukryte=False):
                     setattr(v.ViewObject,pole,getattr(front.ViewObject,pole))
             doc.recompute(); otworz(strona)
             _sprawdz(v,(roz[0]*s,roz[1]*s),nazwa='rzutu uzupełniającego')
-            if (not ten_sam(v.findParentPage(),strona) or len(v.Source)!=len(obs)
+            if (not ten_sam(arkusz_widoku(v),strona) or len(v.Source)!=len(obs)
                     or not all(ten_sam(a,b) for a,b in zip(v.Source,obs)) or dist(tuple(v.Direction),n)>1e-7
                     or dist(tuple(v.XDirection),x)>1e-7 or abs(float(v.getScale())-s)>1e-8):
                 raise RuntimeError('Nie potwierdzono źródła, kierunku lub skali nowego rzutu.')

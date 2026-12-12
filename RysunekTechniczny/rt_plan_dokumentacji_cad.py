@@ -1,5 +1,7 @@
 """Wielostronicowy plan wymiarów wyłącznie jawnie wskazanych arkuszy."""
+from rt_zgodnosc import arkusz_widoku
 import FreeCAD as App
+from rt_jezyk import tr
 import FreeCADGui as Gui
 from rt_plan_dokumentacji import scal
 from rt_plan_calego_cad import przygotuj_arkusz, raport_plan, podpis_plan, zastosuj_grupy
@@ -15,7 +17,7 @@ def przygotuj(strony,postep=None,*,zwarte=False,fazy=False,pamiec=None):
     if pamiec is None: pamiec={}
     plany=[]
     for i,p in enumerate(strony,1):
-        if postep is not None and not postep(f'Analiza arkusza {i}/{len(strony)}: {p.Label}'):
+        if postep is not None and not postep(tr('Analiza arkusza')+f' {i}/{len(strony)}: {p.Label}'):
             raise InterruptedError('Anulowano analizę dokumentacji.')
         plany.append((p.Label,przygotuj_arkusz(p,pamiec=pamiec,zwarte=zwarte,fazy=fazy) if fazy else (przygotuj_arkusz(p,pamiec=pamiec,zwarte=True) if zwarte else przygotuj_arkusz(p,pamiec=pamiec))))
     return scal(plany)
@@ -25,12 +27,12 @@ def wykonaj(strony,widoki,wybrane,wpisy,postep=None):
     from rt_dodatkowe_cad import otworz
     grupy={p.Name:[] for p in strony}; wynik=[]
     for k in wybrane:
-        page=widoki[k.widok].findParentPage()
+        page=arkusz_widoku(widoki[k.widok])
         if page is None or page.Name not in grupy: raise ValueError('Widok zmienił arkusz.')
         grupy[page.Name].append(k)
     for i,p in enumerate(strony,1):
         if not grupy[p.Name]: continue
-        if postep is not None and not postep(f'Wymiarowanie arkusza {i}/{len(strony)}: {p.Label}'):
+        if postep is not None and not postep(tr('Wymiarowanie arkusza')+f' {i}/{len(strony)}: {p.Label}'):
             wynik.append('Anulowano przed kolejnym arkuszem; zachowano udane transakcje.'); break
         try:
             otworz(p)
@@ -57,7 +59,7 @@ class PlanDokumentacji:
             inf=Q.QLabel('Arkusze: '+', '.join(p.Label for p in strony)+'. Istniejące wymiary pozostają bez zmian. Bazy funkcjonalne i wymiary nierozpoznanych cech wymagają kontroli.'); inf.setWordWrap(True); lay.addWidget(inf)
             lista=Q.QListWidget(); lay.addWidget(lista)
             for k in propo:
-                v=wid[k.widok]; it=Q.QListWidgetItem(v.findParentPage().Label+' / '+v.Label+' — '+wpisy[k][2]); it.setFlags(it.flags()|QtCore.Qt.ItemIsUserCheckable); it.setCheckState(QtCore.Qt.Checked); lista.addItem(it)
+                v=wid[k.widok]; it=Q.QListWidgetItem(arkusz_widoku(v).Label+' / '+v.Label+' — '+wpisy[k][2]); it.setFlags(it.flags()|QtCore.Qt.ItemIsUserCheckable); it.setCheckState(QtCore.Qt.Checked); lista.addItem(it)
             ed=Q.QPlainTextEdit(raport_plan(inw,wyb,uw,kand)); ed.setReadOnly(True); lay.addWidget(ed)
             b=Q.QDialogButtonBox(Q.QDialogButtonBox.Ok|Q.QDialogButtonBox.Cancel); b.button(Q.QDialogButtonBox.Ok).setEnabled(bool(propo)); b.accepted.connect(dlg.accept); b.rejected.connect(dlg.reject); lay.addWidget(b)
             if not dlg.exec_(): return

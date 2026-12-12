@@ -1,4 +1,5 @@
 """Trwała baza geometryczna arkusza; żadnego automatycznego remapowania."""
+from rt_zgodnosc import arkusz_widoku
 from rt_zgodnosc import krawedzie_rzutu
 from hashlib import sha256
 from rt_baza_zapisana import Baza, POLE, punkt_bazowy
@@ -10,7 +11,7 @@ def migawka(page,v,ref):
     from rt_powiazania import rzutuj
     from rt_cechy_cad import xyz
     from rt_warsztat import punkty_widoku, widoki_strony
-    if not any(ten_sam(v,w) for w in widoki_strony(page)) or not ten_sam(v.findParentPage(),page):
+    if not any(ten_sam(v,w) for w in widoki_strony(page)) or not ten_sam(arkusz_widoku(v),page):
         raise ValueError('Widok nie należy do arkusza.')
     shape,_,_,_,_,c,n,x,_=kontekst(v)
     s=float(v.getScale())
@@ -90,7 +91,7 @@ class BazaPolozenia:
                 return
             if len(rr)!=1 or not rr[0].startswith('Vertex') or not o.isDerivedFrom('TechDraw::DrawViewPart'):
                 raise ValueError('Wskaż jeden rzeczywisty wierzchołek rzutu.')
-            page=o.findParentPage(); przed=migawka(page,o,rr[0])
+            page=arkusz_widoku(o); przed=migawka(page,o,rr[0])
             if Q.QMessageBox.question(rodzic,'Baza wymiarowa',f'Zapisać {o.Label} / {rr[0]} jako bazę geometryczną położeń?\nNie jest to automatycznie baza funkcjonalna. Poprzedni zapis zostanie zastąpiony, istniejące wymiary nie zmienią się.',Q.QMessageBox.Yes|Q.QMessageBox.No,Q.QMessageBox.No)==Q.QMessageBox.Yes:
                 if not ten_sam(App.ActiveDocument.getObject(page.Name),page): raise ValueError('Zmieniono dokument.')
                 utrwal(page,o,rr[0],przed)

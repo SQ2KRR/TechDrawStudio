@@ -62,11 +62,20 @@ def otwarty_od_strony(s,p,n,fragmenty):
 
 
 def podpis(ksztalt):
+    """Podpis geometrii odporny na triangulację i kolejność zapisu BREP.
+
+    Eksport BREP zawiera siatkę wyświetlania, którą TechDraw i widok 3D
+    dobudowują w trakcie pracy, więc skrót całego eksportu zmieniał się bez
+    zmiany modelu. Liczymy go z niezmienników geometrii.
+    """
     from hashlib import sha256
-    dane=ksztalt.exportBrepToString()
-    if isinstance(dane,str): dane=dane.encode('utf-8')
-    if not isinstance(dane,bytes) or not dane: raise ValueError('Brak podpisu BREP.')
-    return sha256(dane).hexdigest()
+    if ksztalt is None or ksztalt.isNull(): raise ValueError('Brak podpisu BREP.')
+    bb=ksztalt.BoundBox
+    dane=[len(ksztalt.Solids),len(ksztalt.Faces),len(ksztalt.Edges),len(ksztalt.Vertexes),
+          round(float(ksztalt.Volume),5),round(float(ksztalt.Area),5),
+          *(round(float(x),5) for x in (bb.XMin,bb.YMin,bb.ZMin,bb.XMax,bb.YMax,bb.ZMax))]
+    pola=sorted(round(float(f.Area),4) for f in ksztalt.Faces)
+    return sha256(repr((dane,pola)).encode('utf-8')).hexdigest()
 
 
 def sprawdz_notatke(o):
@@ -78,20 +87,41 @@ def sprawdz_notatke(o):
         raise ValueError('Geometria po utworzeniu opisu gwintu uległa zmianie: '+o.Name)
 
 
-def notatka(page, zrodlo, operacja, widok, tekst, xy, sygnatura):
+def ustaw_adnotacje(o, xy, granice, zajete):
+    """Przyciąganie w TechDraw może przesunąć opis na oś sąsiedniego widoku.
+    Przed zatwierdzeniem liczy się rzeczywista obwiednia po przeliczeniu.
+    """
+    from rt_plan_wymiarow import przecina, zawiera
+    for dx, dy in ((0, 0), (5, 0), (-5, 0), (0, 5), (0, -5), (5, 5), (-5, 5)):
+        o.X, o.Y = xy[0] + dx, xy[1] + dy
+        o.recompute()
+        o.Document.recompute()
+        if set(o.State) & {'Invalid', 'Error', 'Touched'}:
+            raise ValueError('Nie przeliczono adnotacji.')
+        if granice is None:
+            if dist((float(o.X), float(o.Y)), xy) <= .01:
+                return
+            break
+        pole = obwiednia_notatki(o)
+        if zawiera(granice, pole) and not any(przecina(pole, inne, 2.) for inne in zajete):
+            return
+    raise ValueError('Po przyciągnięciu adnotacji nie znaleziono wolnego miejsca na arkuszu.')
+
+
+def notatka(page, zrodlo, operacja, widok, tekst, xy, sygnatura, granice=None, zajete=()):
     doc=page.Document
     doc.openTransaction('Opis gwintu z historii modelu')
     try:
         o=doc.addObject('TechDraw::DrawViewAnnotation','OpisGwintuRT')
         o.Label='Gwint – '+operacja.Label; o.Text=list(tekst); o.TextSize=3.5
-        page.addView(o); o.X,o.Y=xy
+        page.addView(o)
         for k,ob in [('RTGwintOperacja',operacja),('RTGwintZrodlo',zrodlo),('RTGwintWidok',widok)]:
             o.addProperty('App::PropertyLink',k,'Rysunek techniczny'); setattr(o,k,ob); o.setEditorMode(k,1)
         o.addProperty('App::PropertyString','RTGwintDane','Rysunek techniczny','Dane jawnej operacji, nie dowód wymiaru natywnego.')
         o.RTGwintDane='\n'.join(tekst); o.setEditorMode('RTGwintDane',1)
         o.addProperty('App::PropertyString','RTGwintPodpis','Rysunek techniczny'); o.RTGwintPodpis=sygnatura; o.setEditorMode('RTGwintPodpis',1)
-        o.recompute(); doc.recompute()
-        if list(o.Text)!=list(tekst) or dist((float(o.X),float(o.Y)),xy)>.01 or any(k in o.State for k in ('Invalid','Error')):
+        ustaw_adnotacje(o, xy, granice, zajete)
+        if list(o.Text)!=list(tekst):
             raise ValueError('FreeCAD nie zachował adnotacji gwintu.')
         doc.commitTransaction()
     except Exception:
@@ -149,7 +179,7 @@ def uzupelnij(strony,zrodla):
                     zajete=[*tab,*obrysy.values(),*(obwiednia_wymiaru(d) for d in dims)]
                     xy=wolne_miejsce(gr,zajete,obrysy[v.Name],tekst)
                     if xy is None: continue
-                    notatka(page,src,o,v,tekst,xy,podpis(s)); wynik.append('Dodano opis '+tekst[1]+' z operacji '+o.Name+' na rzucie '+v.Label+'.'); dodano=True; break
+                    notatka(page,src,o,v,tekst,xy,podpis(s),gr,zajete); wynik.append('Dodano opis '+tekst[1]+' z operacji '+o.Name+' na rzucie '+v.Label+'.'); dodano=True; break
                 if dodano: break
             if not dodano: uw.append(g.etykieta+': brak potwierdzonego rzutu wlotu lub miejsca na opis. '+napis_operacji(g)[0]+' – do ręcznego oznaczenia.')
         except Exception as e: uw.append(g.etykieta+': nie dodano opisu automatycznie – '+str(e))

@@ -1,6 +1,7 @@
 """Sprawdzenie rzeczywistych obwiedni przekrojów w scenie TechDraw.
 Nie zmieniamy skali, kierunku patrzenia ani grupy rzutów ortogonalnych.
 """
+from rt_zgodnosc import arkusz_widoku
 from rt_dodatkowe_widoki import miejsce, miesci, powieksz
 
 ZAPAS_MM = 5.
@@ -12,7 +13,7 @@ def dopasuj_przekroj(v, *, transakcja=True):
     from rt_wymiary import obwiednia_z_geometrii
     from rt_proces_cad import gotowy
     from rt_warsztat import wymiary_widoku
-    page=v.findParentPage(); doc=page.Document
+    page=arkusz_widoku(v); doc=page.Document
     if wymiary_widoku(v):
         raise ValueError('Nie przesuwamy automatycznie zwymiarowanego przekroju.')
     czekaj_na_arkusz(v)

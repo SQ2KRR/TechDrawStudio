@@ -2,6 +2,7 @@
 Próbkowanie służy wyłącznie planszy, nigdy pomiarom ani deklaracji materiału.
 """
 from math import ceil, floor, sqrt, isfinite, hypot
+from rt_budzet_siatki import teseluj_sciane
 
 LIMIT_TROJKATOW=12000
 LIMIT_KRESEK=12000
@@ -106,7 +107,7 @@ def z_przekroju(v,kreski):
     def xy(q): return ((q-c).dot(ox)*s,(q-c).dot(oy)*s)
     wynik=[]; brzeg=[]; eps=max(1e-5,zasieg*1e-7)
     for f in ciecie.Faces:
-        pts,faces=f.tessellate(min(.05,.025/s))
+        pts,faces=teseluj_sciane(f,min(.05,.025/s))
         if not faces or len(wynik)+len(faces)>LIMIT_TROJKATOW: raise ValueError('Za złożony przekrój.')
         # Odróżniamy przecięty materiał od płaszczyzny tylko dotykającej modelu.
         # Sprawdzamy środki wszystkich trójkątów; granica nie jest dowodem wnętrza.

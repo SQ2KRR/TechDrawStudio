@@ -1,4 +1,5 @@
 """Powiększone szczegóły z natywnych DrawViewDetail; bez zmiany rzutu źródłowego."""
+from rt_zgodnosc import arkusz_widoku
 import math
 import time
 import FreeCAD as App
@@ -38,7 +39,7 @@ def sugeruj_srodek(v,pod):
 
 
 def pozycja_arkusza(v,r,s):
-    page=v.findParentPage(); b=obwiednia_z_geometrii(v)
+    page=arkusz_widoku(v); b=obwiednia_z_geometrii(v)
     przeszkody,granice=geometria_strony(v)
     if granice is None or b is None: return None
     # Obszary napisów źródła i zapas na groty oraz podpis szczegółu.
@@ -54,7 +55,7 @@ def pozycja_arkusza(v,r,s):
 def utworz_szczegol(v,x,y,r,s,xy,limit_s=12,obwiednia_max=None):
     sprawdz_parametry(x,y,r,s)
     if not all(math.isfinite(a) for a in xy): raise ValueError('Nieprawidłowe położenie szczegółu.')
-    page=v.findParentPage(); doc=v.Document
+    page=arkusz_widoku(v); doc=v.Document
     if page is None or v.isDerivedFrom('TechDraw::DrawViewDetail'): raise ValueError('Wybierz rzut podstawowy lub przekrój, a nie inny szczegół.')
     n=symbol([str(getattr(o,'Reference','')) for o in page.Views if o.isDerivedFrom('TechDraw::DrawViewDetail')]+[str(getattr(o,'SectionSymbol','')) for o in page.Views if o.isDerivedFrom('TechDraw::DrawViewSection')])
     doc.openTransaction('Szczegół '+n)
@@ -89,7 +90,7 @@ class Szczegol:
         try:
             v,pod=wybor_widoku()
             if v.isDerivedFrom('TechDraw::DrawViewDetail'): raise ValueError('Zaznacz rzut podstawowy lub przekrój.')
-            page=v.findParentPage()
+            page=arkusz_widoku(v)
             if page is None: raise ValueError('Widok nie należy do arkusza.')
             if abs(float(v.Rotation))>1e-8: raise ValueError('Dla obróconego rzutu użyj klasycznego narzędzia szczegółu TechDraw.')
             x,y,r=sugeruj_srodek(v,pod); baza=float(v.getScale())

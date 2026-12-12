@@ -8,8 +8,79 @@ LIMIT_WIDOKOW=4
 LIMIT_WYMIAROW=24
 
 
+def lepsze_polozenia(dane, widok, srodek, wpisy, obecne, propozycja):
+    """Sprawdź też pojedyncze zmiany. Przesunięcie całej grupy naraz
+    bywa niemożliwe, choć jeden wymiar można przenieść po drugiej stronie.
+    """
+    from rt_audyt_ukladu import przesun_prostokat
+    from rt_plan_wymiarow import kandydaci
+    from math import dist
+    raport = audyt(*dane)
+    if not raport['kolizje']:
+        return None
+    def koszt(wynik):
+        istotne, zwykle = podziel(wynik)
+        return len(istotne), len(zwykle)
+    najlepsze = dict(obecne)
+    ocena = raport
+    if propozycja:
+        test = symuluj(dane, widok, srodek, wpisy, propozycja)
+        if poprawa(ocena, test):
+            najlepsze, ocena = dict(propozycja), test
+    if len(dane[3]) <= 40:
+        obrys = przesun_prostokat(dane[2][widok], (-srodek[0], -srodek[1]))
+        for klucz, wymiar in wpisy.items():
+            if wymiar.rodzaj not in ('DistanceX', 'DistanceY'):
+                continue
+            if not any(klucz in para[1:] for para in ocena['kolizje']):
+                continue
+            najlepszy_koszt = koszt(ocena)
+            opcje = sorted(kandydaci(wymiar, obrys, 8., poziomy=6),
+                           key=lambda pkt: dist(pkt, obecne[klucz]))
+            for pkt in opcje:
+                nowe = dict(najlepsze)
+                nowe[klucz] = pkt
+                test = symuluj(dane, widok, srodek, wpisy, nowe)
+                if koszt(test) < najlepszy_koszt and poprawa(ocena, test):
+                    najlepsze, ocena = nowe, test
+                    najlepszy_koszt = koszt(test)
+    return najlepsze if poprawa(raport, ocena) else None
+
+
+def pola_oznaczen(page, widoki):
+    """Przy korekcie zostaw miejsce na groty i litery końców linii cięcia.
+
+    TechDraw generuje je sam, bez odrębnych obiektów na stronie. Dla
+    przekrojów osiowych szacujemy ich obszar w milimetrach na papierze.
+    """
+    from rt_bryla import osie_widoku, przewidywanie_widoku
+    from rt_dodatkowe_cad import na_arkusz
+    dlugosc, bok, luz = 15., 13., .5
+    for przekroj in page.Views:
+        if przekroj.TypeId != 'TechDraw::DrawViewSection':
+            continue
+        baza = przekroj.BaseView
+        if not baza or baza.Name not in widoki:
+            continue
+        przewidywanie = przewidywanie_widoku(baza)
+        if przewidywanie is None:
+            continue
+        ox, oy, _ = osie_widoku(baza.Direction, baza.XDirection)
+        dx = przekroj.SectionOrigin - przewidywanie[1]
+        x, y = na_arkusz(baza, (0., 0.))
+        lewo, prawo, dol, gora = widoki[baza.Name]
+        if abs(przekroj.SectionNormal.dot(ox)) > .99:
+            x += dx.dot(ox) * baza.getScale()
+            yield (x-bok, x+bok, gora+luz, gora+dlugosc)
+            yield (x-bok, x+bok, dol-dlugosc, dol-luz)
+        elif abs(przekroj.SectionNormal.dot(oy)) > .99:
+            y += dx.dot(oy) * baza.getScale()
+            yield (lewo-dlugosc, lewo-luz, y-bok, y+bok)
+            yield (prawo+luz, prawo+dlugosc, y-bok, y+bok)
+
+
 def korekta(page,dozwolone):
-    from rt_audyt_ukladu_cad import odczytaj
+    from rt_audyt_ukladu_cad import odczytaj as odczytaj_arkusz
     from rt_punkt_kontrolny_cad import migawka, podpis_stron
     from rt_warsztat import widoki_strony, wymiary_widoku, geometria_wymiaru, plan
     from rt_wymiary import nieprzesuniety,postaw
@@ -21,6 +92,9 @@ def korekta(page,dozwolone):
     doc=page.Document; dozwolone=set(dozwolone); zmienione=0
     if not dozwolone: return 0
     gotowy(page)
+    def odczytaj(strona):
+        ramka, pola, widoki, wymiary = odczytaj_arkusz(strona)
+        return ramka, pola + tuple(pola_oznaczen(strona, widoki)), widoki, wymiary
     def pozycje():
         return {d.Name:(float(d.X),float(d.Y)) for v in widoki_strony(page) for d in wymiary_widoku(v)}
     poczatek=odczytaj(page); a0,b0=podziel(audyt(*poczatek))
@@ -40,12 +114,22 @@ def korekta(page,dozwolone):
             # i wymiary tolerowane wymagają odrębnej kontroli, nie przesuwamy ich.
             if not bez_tolerancji(d): continue
             w=geometria_wymiaru(v,d)
-            if w is None or w.rodzaj not in ('DistanceX','DistanceY','Distance') or not format_pomiaru(str(d.FormatSpec),w.rodzaj): continue
+            if w is None or w.rodzaj not in ('DistanceX','DistanceY','Distance'): continue
+            # Rzut wzdłużny zapisuje średnicę jako odległość z prefiksem Ø.
+            # Zmieniamy wyłącznie pozycję już potwierdzonego pomiaru.
+            fmt = str(d.FormatSpec)
+            if w.rodzaj in ('DistanceX', 'DistanceY') and fmt.startswith('Ø'):
+                fmt = fmt[1:]
+            if not format_pomiaru(fmt, w.rodzaj): continue
             ruchome[d.Name]=d; wpisy[d.Name]=w
         if not wpisy or len(wpisy)>LIMIT_WYMIAROW: continue
         xy,brak=plan(v,list(wpisy.values()),set(wpisy),rygorystycznie=True)
-        if brak or set(xy)!=set(wpisy): continue
-        if not poprawa(raport,symuluj(dane,v.Name,na_arkusz(v,(0,0)),wpisy,xy)): continue
+        obecne = {k: (float(d.X), float(d.Y)) for k, d in ruchome.items()}
+        propozycja = xy if not brak and set(xy) == set(wpisy) else None
+        xy = lepsze_polozenia(dane, v.Name, na_arkusz(v, (0,0)), wpisy, obecne, propozycja)
+        if not xy: continue
+        xy = {k: p for k, p in xy.items() if dist(p, obecne[k]) > 1e-6}
+        if not xy: continue
         przed=pozycje(); mig,_=migawka(page); podpis=podpis_stron((page,))
         if any(not nieprzesuniety(d) for d in ruchome.values()): continue
         doc.openTransaction('Korekta kolizji wymiarów')

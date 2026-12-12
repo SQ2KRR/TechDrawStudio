@@ -233,6 +233,9 @@ class TypografiaPlanszy:
     def _uloz(self, tekst, rola):
         q, core = qt()
         font, wzorzec, szerokosc, _ = self._zaladuj(rola)
+        # W części wydań PySide2 brakuje powiązania QTextLayout.glyphRuns.
+        if not hasattr(q.QTextLayout, 'glyphRuns'):
+            return self._uloz_bezposrednio(tekst, wzorzec, szerokosc)
         uklad = q.QTextLayout(tekst, font)
         opcje = q.QTextOption()
         opcje.setWrapMode(q.QTextOption.WrapMode.NoWrap)

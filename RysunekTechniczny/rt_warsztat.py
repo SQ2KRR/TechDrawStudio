@@ -3,6 +3,7 @@
 Wszystkie nowe wymiary są natywne. Propozycje zatwierdza użytkownik; położenia
 ręczne pozostają niezmienione. Nie tworzymy tolerancji na podstawie geometrii.
 """
+from rt_zgodnosc import arkusz_widoku
 from rt_zgodnosc import krawedzie_rzutu
 import math
 import os
@@ -283,7 +284,7 @@ def geometria_strony(v, rygorystycznie=False, linie_sasiadow=None):
 
     Dla nieznanych szablonów nie zakładamy wymiarów ramki. Bez sceny nie planujemy.
     """
-    page=v.findParentPage(); gv=widok_grafiki(page)
+    page=arkusz_widoku(v); gv=widok_grafiki(page)
     if gv is None: raise ValueError('Otwórz arkusz TechDraw przed automatycznym rozmieszczaniem.')
     elementy={i.data(1):i for i in gv.scene().items() if i.data(0)=='QGIV'}
     el=elementy.get(v.Name); r=rez()
@@ -436,7 +437,7 @@ def plan(v, wpisy, ruchome=(), rygorystycznie=False):
         if o.Name not in ruchome:
             przeszkody.append((o.Label,obszar_napisu(opis_istniejacego(o),(float(o.X),float(o.Y)))))
     wpisy=list(wpisy)
-    page=v.findParentPage() if hasattr(v,'findParentPage') else None
+    page=arkusz_widoku(v)
     tekst=getattr(page,'RTWyglad','')
     if isinstance(tekst,str) and tekst:
         from dataclasses import replace
@@ -472,7 +473,7 @@ def utworz_wymiary(v,wpisy,polozenia):
                 format_spec=str(d.FormatSpec)
                 if '%' not in format_spec: raise RuntimeError('Brak natywnego formatu liczbowego wymiaru.')
                 d.FormatSpec=w.prefiks+format_spec
-            page=v.findParentPage(); page.addView(d)
+            page=arkusz_widoku(v); page.addView(d)
             # Profil stosujemy do nowych wymiarów również po ręcznym uruchomieniu polecenia.
             # Nie importujemy adaptera wyglądu dla starszych, zwykłych arkuszy.
             tekst=getattr(page,'RTWyglad','')
@@ -700,7 +701,7 @@ class Kontrola:
         try:
             zaz=Gui.Selection.getSelection()
             if len(zaz)!=1: raise ValueError('Zaznacz arkusz lub jeden rzut.')
-            o=zaz[0]; page=o if o.TypeId=='TechDraw::DrawPage' else o.findParentPage() if o.isDerivedFrom('TechDraw::DrawViewPart') else None
+            o=zaz[0]; page=o if o.TypeId=='TechDraw::DrawPage' else arkusz_widoku(o) if o.isDerivedFrom('TechDraw::DrawViewPart') else None
             if page is None: raise ValueError('Zaznacz arkusz lub jeden rzut.')
             tekst=raport_strony(page); okno=Q.QDialog(Gui.getMainWindow()); okno.setWindowTitle('Kontrola rysunku'); okno.resize(690,520); f=Q.QVBoxLayout(okno)
             ed=Q.QPlainTextEdit(tekst); ed.setReadOnly(True); f.addWidget(ed)
@@ -723,7 +724,7 @@ class Wymagania:
                 if not Gui.activeDocument().setEdit(ob.Name):
                     raise RuntimeError('Nie otwarto edytora wymiaru. Dwukrotnie kliknij wymiar w drzewie.')
                 return
-            page=ob if ob.TypeId=='TechDraw::DrawPage' else ob.findParentPage() if ob.isDerivedFrom('TechDraw::DrawViewPart') else None
+            page=ob if ob.TypeId=='TechDraw::DrawPage' else arkusz_widoku(ob) if ob.isDerivedFrom('TechDraw::DrawViewPart') else None
             if page is None or page.Template is None: raise ValueError('Zaznacz arkusz z szablonem lub rzut.')
             from rt_tabliczka import edytuj
             edytuj(page,Gui.getMainWindow())

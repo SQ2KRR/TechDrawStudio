@@ -7,6 +7,15 @@ import re
 
 TOL_NAPISU = 1e-6
 MIN_WARTOSC = 1e-4
+MIEJSCA_DLUGOSCI = 2
+MIEJSCA_KATA = 1
+
+
+def tolerancja_zapisu(liczba_tekst):
+    """Dopuszczalna różnica między napisem a pomiarem: połowa ostatniego miejsca."""
+    czesci = liczba_tekst.replace(',', '.').split('.')
+    miejsca = len(czesci[1]) if len(czesci) == 2 else 0
+    return .5 * 10 ** -miejsca + TOL_NAPISU if miejsca <= MIEJSCA_DLUGOSCI else TOL_NAPISU
 
 
 def format_liczbowy(wartosc, rodzaj, pcd=False):
@@ -20,11 +29,17 @@ def format_liczbowy(wartosc, rodzaj, pcd=False):
     sufiks = ' PCD' if pcd else ''
     kat = rodzaj=='Angle3Pt'
     if kat and wartosc>=180: raise ValueError('Kąt poza zakresem.')
-    for i in range(7):
+    # Rysunek warsztatowy: najwyżej 2 miejsca po przecinku (kąty 1). Wartość
+    # dokładna zostaje dokładna (20, 18,9), resztę zaokrąglamy jak przy ręcznym
+    # wymiarowaniu — 9,925278 → 9,93. Pomiar w modelu się nie zmienia.
+    miejsca = MIEJSCA_KATA if kat else MIEJSCA_DLUGOSCI
+    for i in range(miejsca + 1):
         napis = f'{wartosc:.{i}f}'
-        if abs(float(napis) - wartosc) <= TOL_NAPISU:
+        if abs(float(napis) - wartosc) <= TOL_NAPISU or i == miejsca:
+            if float(napis) <= 0:
+                break
             return prefiks + napis.replace('.', ',') + ('°' if kat else '') + sufiks, prefiks + f'%.{i}f' + sufiks
-    raise ValueError('Nie udało się dobrać precyzji wymiaru.')
+    raise ValueError('Wymiar zbyt mały do zapisu na rysunku.')
 
 
 def zgodny_napis(tekst, rodzaj, wartosc, pcd=False):
@@ -50,7 +65,7 @@ def zgodny_napis(tekst, rodzaj, wartosc, pcd=False):
         liczba = float(dop[1].replace(',', '.'))
     except ValueError:
         return False
-    return math.isfinite(liczba) and abs(liczba - wartosc) <= TOL_NAPISU
+    return math.isfinite(liczba) and abs(liczba - wartosc) <= tolerancja_zapisu(dop[1])
 
 
 def zgodnosc_formatu(tekst, fmt, wartosc, sprawdz, *, kat=False, jednostka=None):

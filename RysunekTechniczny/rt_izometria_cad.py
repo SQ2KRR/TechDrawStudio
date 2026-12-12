@@ -1,4 +1,5 @@
 """Natywna izometria. W razie braku miejsca zachowujemy arkusz wykonawczy."""
+from rt_zgodnosc import arkusz_widoku
 import time
 from math import isclose
 import FreeCAD as App
@@ -28,11 +29,16 @@ def _sprawdz(v,oczekiwane,limit=12., *, nazwa='izometrii'):
 
 
 def utworz_izometrie(front):
-    page=front.findParentPage(); doc=page.Document
+    page=arkusz_widoku(front); doc=page.Document
     if any(pomocnicza(v) for v in page.Views): raise ValueError('Arkusz ma już izometrię.')
     granice,przeszkody=czekaj_na_arkusz(front)
-    n,x=osie_izometrii(tuple(front.Direction),tuple(front.XDirection))
-    obs=list(front.Source); nv,xv=App.Vector(*n),App.Vector(*x)
+    obs=list(front.Source)
+    try:
+        from rt_czolo import osie_izometrii_czola
+        n,x=osie_izometrii_czola([ksztalt_globalny(o) for o in obs],tuple(front.Direction),tuple(front.XDirection))
+    except Exception:
+        n,x=osie_izometrii(tuple(front.Direction),tuple(front.XDirection))
+    nv,xv=App.Vector(*n),App.Vector(*x)
     roz,_=obwiednia_rzutu([ksztalt_globalny(o) for o in obs],nv,xv)
     plan=planuj_izometrie(roz,float(front.getScale()),granice,przeszkody)
     if plan is None: raise ValueError('Brak miejsca na czytelną izometrię. Zwiększ format lub zmień układ.')

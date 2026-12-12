@@ -1,25 +1,23 @@
-TechDraw Studio 0.9.0 — SQ2KRR, 2026
+TechDraw Studio 1.0.0  |  SQ2KRR  |  Wydanie / Release
 
-PL: Instrukcja instalacji i użytkowania znajduje się w README.md.
-EN: Installation and quick-start instructions are in README.md.
+PL   Zamknij FreeCAD. Przenieś poprzednią wersję poza Mod. Wypakuj folder
+     RysunekTechniczny do Mod. Sprawdź Mod/RysunekTechniczny/InitGui.py.
+     Uruchom FreeCAD, wybierz TechDraw Studio i zaznacz bryłę w drzewie.
+     Wybierz styl, uzupełnij „Najważniejsze ustawienia” i kliknij główny
+     przycisk. Instrukcja jest w README.md i w ⋯ → O programie.
 
-PL: Język interfejsu: menu ⋯ w nagłówku → Język interfejsu. Wybierz język i uruchom FreeCAD ponownie.
-EN: Header ⋯ menu → Interface language. Select a language and restart FreeCAD.
+     FreeCAD 26.3 na Windows używa %APPDATA%\FreeCAD\v26-3\Mod
+     W „Najważniejszych ustawieniach” plakatu znajdziesz „Kolor modelu”.
+     „Krój i kształt liter…” otwiera próbkę pisma i regulację liter.
+     Po zmianach wygeneruj planszę ponownie.
+     Nad rysunkiem wybierz „Zapisz SVG…”, „PDF…” lub „PNG 300 dpi…”.
+     Wszystkie style pamiętają wspólny folder ostatniego udanego zapisu.
 
-0.9.0: wydanie testowe / test release. Odbiór / acceptance: TESTY_WYDANIA.md.
-
-0.8.2: jeden arkusz domyślnie; dodatkowe arkusze na żądanie. Plansze i plakaty bez pełnego automatu wykonawczego. Nowe tryby plakatu: akwarela, przekrój, rozstrzelenie i minimalizm.
-
-0.8.3: wersja rozwojowa. Raport opracowania można zapisać z rejestrem dowodów do JSON.
-
-0.8.4: nowe narzędzia w menu Rysunek techniczny → Dane wykonawcze i kontrola. Zaznacz arkusz albo model zgodnie z poleceniem. Raporty są diagnostyczne.
-
-0.8.5: stabilizacja narzędzi diagnostycznych; nie zatwierdza automatycznie dokumentacji do produkcji.
-
-0.8.6: kompletny folder do Mod. Nazwa z dokumentu, nie z Body. Ręczna nazwa ma pierwszeństwo.
-
-0.8.7: naprawa aktywacji środowiska pracy i polecenia O programie.
-
-0.8.8: dopasowanie długich napisów na plakatach, w tym w pionie.
-
-0.8.9: klasyczne rzuty i przekroje korpusów osiowych, opisy gwintów Hole z dowodem BREP.
+EN   Close FreeCAD. Move the old version outside Mod. Extract the folder
+     RysunekTechniczny into Mod. Check Mod/RysunekTechniczny/InitGui.py.
+     Start FreeCAD, select TechDraw Studio and a solid in the tree.
+     See README.md and ⋯ → About for installation and usage.
+     Look for Model colour and Typeface and lettering under Essential settings.
+     Generate the poster or plate again to see the changes.
+     Use Save SVG…, PDF… or PNG 300 dpi… above the drawing.
+     All styles share the last successful export folder across restarts.

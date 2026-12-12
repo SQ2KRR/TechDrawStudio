@@ -27,6 +27,14 @@ def odczytaj(page):
             dims.append(przesun_wymiar(WymiarArkusza(d.Name,v.Name,obszar_napisu(opis_istniejacego(d),(float(d.X),float(d.Y))),linie.get(d.Name,())),xy))
     ocz={o.Name for o in page.Views if o.isDerivedFrom('TechDraw::DrawViewDimension')}
     if znane!=ocz or not wid: raise ValueError('Nie odczytano wszystkich wymiarów i widoków arkusza.')
+    # Podpis przekroju lub szczegółu („Przekrój A–A”) leży pod obrysem rzutu;
+    # wymiary i odnośniki nie mogą na niego wchodzić.
+    tab=list(tab)
+    for v in widoki_strony(page):
+        if v.Name in wid and (v.isDerivedFrom('TechDraw::DrawViewSection') or v.isDerivedFrom('TechDraw::DrawViewDetail')):
+            x0,x1,y0,y1=wid[v.Name]; sr=(x0+x1)/2; pol=max(22.,len(str(v.Label))*2.6)
+            tab.append((sr-pol,sr+pol,y0-13.,y0-1.))
+    tab=tuple(tab)
     from rt_gwint_operacji_cad import obwiednia_notatki, sprawdz_notatke
     from rt_plan_wymiarow import zawiera, przecina
     notatki=[o for o in page.Views if o.TypeId=='TechDraw::DrawViewAnnotation' and (getattr(o,'RTGwintDane','') or 'RTRelief' in o.PropertiesList)]
@@ -42,6 +50,14 @@ def odczytaj(page):
             raise ValueError('Adnotacja poza wolnym obszarem arkusza: '+o.Name)
         tab.append(r)
     nazwy_notatek={o.Name for o in notatki}
+    # Linie odniesienia (gwint, moletowanie) zajmują miejsce półki z tekstem.
+    for o in page.Views:
+        if o.TypeId=='TechDraw::DrawViewBalloon' and o.SourceView is not None:
+            try:
+                from rt_objasnienia_cad import obwiednia_balonu
+                tab.append(obwiednia_balonu(o)); nazwy_notatek.add(o.Name)
+            except (ValueError,RuntimeError,AttributeError) as e:
+                raise ValueError('Nie odczytano położenia odnośnika: '+o.Name) from e
     if any(o.Name not in nazwy_notatek and not any(o.isDerivedFrom(t) for t in ('TechDraw::DrawProjGroup','TechDraw::DrawViewPart','TechDraw::DrawViewDimension')) for o in page.Views):
         raise ValueError('Arkusz zawiera elementy o nieznanej obwiedni.')
     return g,tuple(tab),wid,tuple(dims)

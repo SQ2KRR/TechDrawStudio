@@ -57,8 +57,9 @@ def _opis(ksztalty, page=None, styl='leonardo'):
 
 def _nazwy_czesci(widok):
     """Nazwy obiektów źródłowych widoku, po jednej na bryłę (jak numeracja części w figurach)."""
+    from rt_cechy_planszy import czytelne_nazwy
     try:
-        return tuple(o.Label for o in widok.Source for _ in o.Shape.Solids)
+        return czytelne_nazwy([o.Label for o in widok.Source for _ in o.Shape.Solids])
     except Exception:
         return ()
 
@@ -146,7 +147,10 @@ def figury_podgladu(obs, n, x, *, gora=True, lewy=True, przeciwlegly=False, izom
         punkt=centrum+nv*((ciecie/100-.5)*wymiar)
         dodaj(tuple(nv),tuple(xv),'Przekrój A–A','przekroj',przekroj=punkt)
     if izometria:
-        ni, xi = osie_izometrii(tuple(n), tuple(x))
+        from rt_czolo import osie_izometrii_czola
+        # Widok ogólny od strony czoła, niezależnie od tego, czy kamera patrzyła z tyłu.
+        try: ni, xi = osie_izometrii_czola(ks, tuple(n), tuple(x))
+        except Exception: ni, xi = osie_izometrii(tuple(n), tuple(x))
         dodaj(ni, xi, 'Izometria', 'izometria')
     if not wynik:
         raise ValueError('Nie powstał żaden rzut. '+(' / '.join(uwagi or ()) or 'Sprawdź geometrię modelu.'))
@@ -173,7 +177,8 @@ def podglad_epoki(obs, n, x, styl, ustawienia, dane, opcje, postep=None, *, tole
         _,figury,opisy,czesci=_PAMIEC_FIGUR; uwagi=[]
     else:
         uwagi=[] if toleruj_braki else None
-        czesci=tuple(o.Label for o,k in zip(obs,ks) for _ in k.Solids)
+        from rt_cechy_planszy import czytelne_nazwy
+        czesci=czytelne_nazwy([o.Label for o,k in zip(obs,ks) for _ in k.Solids])
         if specjalny:
             from rt_plakat_geometria_cad import rozloz_bryly, przekroj_przestrzenny, rozstrzelony
             ks,czesci=rozloz_bryly(obs,ks)

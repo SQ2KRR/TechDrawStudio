@@ -12,7 +12,7 @@ import FreeCAD as App
 import Part
 
 from rt_scena_epoki import Cecha, Figura, Sciana
-from rt_budzet_siatki import siatka_adaptacyjna
+from rt_budzet_siatki import siatka_adaptacyjna, teseluj_sciane
 
 LIMIT_SCIAN = 1500
 LIMIT_TROJKATOW = 60000
@@ -69,6 +69,46 @@ def _przetnij(ksztalt, z_ciecia):
     return wynik
 
 
+def _punkt_na_scianie(f):
+    u0, u1, v0, v1 = f.ParameterRange
+    for a, b in ((.5, .5), (.25, .5), (.75, .5), (.5, .25), (.5, .75)):
+        u, v = u0 + (u1 - u0) * a, v0 + (v1 - v0) * b
+        p = f.valueAt(u, v)
+        if f.isInside(p, 1e-6, True):
+            return p
+    return None
+
+
+def _mapa_po_cieciu(przed, po):
+    """Indeks siatki ściany przekroju → (bryła, indeks ściany źródła).
+
+    Cięcie przenumerowuje ściany, więc zgodność potwierdzamy geometrią:
+    ten sam rodzaj powierzchni, obwiednia wewnątrz źródła i punkt ściany
+    leżący na ścianie źródłowej. Nowe pola cięcia nie mają źródła.
+    """
+    mapa = {}; indeks = 0
+    for nr, (a, b) in enumerate(zip(przed, po)):
+        zrodla = list(enumerate(a.Faces))
+        for j, f in enumerate(b.Faces):
+            try:
+                p = _punkt_na_scianie(f)
+                if p is None:
+                    continue
+                fb = f.BoundBox; v = Part.Vertex(p)
+                for i, g in zrodla:
+                    if type(g.Surface) is not type(f.Surface):
+                        continue
+                    gb = g.BoundBox; gb.enlarge(1e-4)
+                    if not gb.isInside(fb):
+                        continue
+                    if g.distToShape(v)[0] <= 1e-5:
+                        mapa[indeks + j] = (nr, i); break
+            except (ValueError, RuntimeError, AttributeError, TypeError, Part.OCCError):
+                continue  # brak dowodu nie blokuje rysowania
+        indeks += len(b.Faces)
+    return mapa
+
+
 def _opis_walca(r, wewnetrzny):
     d = 2 * r
     tekst = f'{d:.2f}'.rstrip('0').rstrip('.').replace('.', ',')
@@ -86,6 +126,7 @@ def figura(ksztalty, kierunek, x_kierunek, nazwa, rola='rzut', *, przekroj=None,
     m, (ox, oy, on) = macierz_rzutu(kierunek, x_kierunek)
     bryly = [s.transformed(m) for s in ksztalty]
     z_ciecia = None
+    przed_cieciem = bryly
     if przekroj is not None:
         z_ciecia = App.Vector(przekroj).dot(on)
         bryly = [_przetnij(s, z_ciecia) for s in bryly]
@@ -132,10 +173,9 @@ def figura(ksztalty, kierunek, x_kierunek, nazwa, rola='rzut', *, przekroj=None,
     uwagi = []
     wpisy = [(nr, f) for nr, s in enumerate(bryly) for f in s.Faces]
 
-    def teseluj(f, tolerancja):
-        # Oddzielna kopia topologii i geometrii, bez odziedziczonej triangulacji.
-        kopia = f.cleaned() if hasattr(f, 'cleaned') else f.copy()
-        return kopia.tessellate(tolerancja)
+    # Oddzielna kopia topologii i geometrii, bez odziedziczonej triangulacji;
+    # teseluj_sciane ponawia próbę, gdy OCCT zwróci pustą siatkę ściany.
+    teseluj = teseluj_sciane
 
     def postep_siatki(i, razem, tolerancja):
         if postep:
@@ -218,6 +258,8 @@ def figura(ksztalty, kierunek, x_kierunek, nazwa, rola='rzut', *, przekroj=None,
                     except (ValueError,RuntimeError,AttributeError,TypeError):
                         continue  # brak dowodu nie blokuje rysowania
             indeks+=len(po)
+    elif pelna is not None and przekroj is not None and znacz_ciecie is None:
+        mapa_scian = _mapa_po_cieciu(przed_cieciem, bryly)
     return Figura(nazwa, rola, tuple(kreski), tuple(klasy), tuple(niewidoczne), tuple(przekroj_tr),
                   tuple(przekroj_br), tuple(siatka), sciany,
                   {i: Cecha(i, o, w) for i, (o, w) in cechy.items()}, tuple(osie), zrodlo,
@@ -329,9 +371,9 @@ def figury_arkusza(page, *, izometria=True, ukryte=False, przeciwlegle=True, lim
             wynik.append(figura(ksztalty_widoku(izo), tuple(izo.Direction), tuple(izo.XDirection),
                                 'Izometria', 'izometria', zrodlo=zrodlo_figury(izo)))
         else:
-            from rt_izometria import osie_izometrii
+            from rt_czolo import osie_izometrii_czola
             front = zwykle[0]
-            n, x = osie_izometrii(tuple(front.Direction), tuple(front.XDirection))
+            n, x = osie_izometrii_czola(ksztalty_widoku(front), tuple(front.Direction), tuple(front.XDirection))
             wynik.append(figura(ksztalty_widoku(front), n, x, 'Izometria', 'izometria',
                                 zrodlo=zrodlo_figury(front)))
     return wynik[:limit]
@@ -357,8 +399,8 @@ def figury_z_wyboru(page, kierunki, izometria, przekroje):
             wynik.append(figura(ks, tuple(v.Direction), tuple(v.XDirection), str(v.Label), 'przekroj',
                                 przekroj=App.Vector(v.SectionOrigin), zrodlo=zrodlo_figury(v)))
     if izometria:
-        from rt_izometria import osie_izometrii
-        n, x = osie_izometrii(tuple(baza.Direction), tuple(baza.XDirection))
+        from rt_czolo import osie_izometrii_czola
+        n, x = osie_izometrii_czola(ks, tuple(baza.Direction), tuple(baza.XDirection))
         wynik.append(figura(ks, n, x, 'Izometria', 'izometria', zrodlo=zrodlo_figury(baza)))
     if not wynik:
         raise ValueError('Nie wybrano żadnej figury.')

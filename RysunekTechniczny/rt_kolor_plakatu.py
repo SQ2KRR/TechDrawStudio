@@ -36,6 +36,9 @@ def raster(figura, bufor, tryb, swiatlocien=True, stylizacja=None):
         cien,polysk,jasnosc,krycie_modelu=(stylizacja[q]/100 for q in ('cien','polysk','jasnosc','krycie'))
         if not swiatlocien:
             cien=polysk=0
+    # Nadpisujemy jedynie pierwszy kolor. Pozostałe części nadal rozróżnia paleta.
+    if stylizacja and stylizacja.get('wlasna_barwa'):
+        paleta = (tuple(bytes.fromhex(stylizacja['barwa_modelu'][1:])),) + paleta[1:]
     if np is not None:
         ident = np.asarray(bufor.ident); maska = ident >= 0
         rgba = np.zeros((*ident.shape, 4), dtype=np.uint8)

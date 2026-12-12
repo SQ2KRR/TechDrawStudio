@@ -14,7 +14,7 @@ from math import cos, hypot, pi, sin
 from xml.sax.saxutils import escape
 
 from rt_kompozycja_plansz import Pole
-from rt_plansza_epoki import FORMATY, Plansza, Wynik, _droga, _f, _obw, _puste
+from rt_plansza_epoki import FORMATY, Plansza, Wynik, _droga, _f, _obw, _puste, skroc_wyliczenie
 
 PALETY = {
     # Tusz, papier (plik tekstury), moc winiety. Tusz zawsze ciemny na jasnym papierze.
@@ -63,6 +63,8 @@ def objetosc_cm3(zdania):
 
 
 class Plakat(Plansza):
+    styl_pisma = 'plakat'
+
     def __init__(self, figury, dane, opcje, liternictwo, postep=None):
         # Pismo na plakacie zawsze czytelne wprost; pióro i kreskowanie jak u Leonarda.
         super().__init__(figury, 'leonardo', dane, replace(opcje, lustro=False), liternictwo, postep)
@@ -228,7 +230,7 @@ class Plakat(Plansza):
         self.uwagi.append('Dopasowano mniejszy napis do pola plakatu: ' + tekst)
         return wynik
 
-    def pisz(self, tekst, x, y, rozmiar, rola='notatka', wyrownanie='left', limit=None, obrot=None, krycie=.9):
+    def pisz(self, tekst, x, y, rozmiar, rola='notatka', wyrownanie='left', limit=None, obrot=None, krycie=.9, wlasne_pismo=True):
         """Dopasowanie tekstu w wąskich polach bez przerywania generowania plakatu."""
         tekst = self._tekst_jednowierszowy(tekst)
         if not tekst:
@@ -236,11 +238,13 @@ class Plakat(Plansza):
         if rozmiar <= 0 or (limit is not None and limit <= 0):
             self.uwagi.append('Brak miejsca na napis na plakacie: ' + tekst)
             return None
-        if self.kolor_modelu == 'minimal':
+        w = (self.lit.wlasny('plakat', rola, tekst, x, y, rozmiar, self.tusz, wyrownanie, limit)
+             if wlasne_pismo else None)
+        if w is None and self.kolor_modelu == 'minimal':
             self._tekst_svg(tekst, x, y, rozmiar, rola, wyrownanie, limit, obrot)
             return None
-        w = None
-        if self.lit.ttf is not None:
+        # W szablonie tytuł jest kaligraficzny, reszta zgodna z wybranym pismem.
+        if w is None and self.lit.ttf is not None and (rola == 'tytul' or getattr(self.lit, 'tryb', 'pioro') == 'druk'):
             def ttf(r, m, l):
                 return self.lit.ttf.renderuj('plakat', rola, tekst, x, y, kolor=self.tusz,
                                               wyrownanie=wyrownanie, limit_mm=l, rozmiar_mm=r, minimum_mm=m)
@@ -282,8 +286,11 @@ class Plakat(Plansza):
 
     def szerokosc(self, tekst, rozmiar, rola):
         tekst = self._tekst_jednowierszowy(tekst)
+        w = self.lit.wlasny('plakat', rola, tekst, 0, 0, rozmiar, self.tusz)
+        if w is not None:
+            return w.szerokosc_mm
         if self.kolor_modelu=='minimal': return len(tekst)*.64*rozmiar
-        if self.lit.ttf is not None:
+        if self.lit.ttf is not None and (rola == 'tytul' or getattr(self.lit, 'tryb', 'pioro') == 'druk'):
             try:
                 return self.lit.ttf.renderuj('plakat', rola, tekst, 0, 0, rozmiar_mm=rozmiar, minimum_mm=rozmiar).szerokosc_mm
             except (RuntimeError, OSError):
@@ -410,26 +417,98 @@ class Plakat(Plansza):
                 for a,c in kreski:
                     self.warstwy['przekroj'].append(f'<path d="{_droga(((a[0],-a[1]),(c[0],-c[1])))}" fill="none" stroke="#202020" stroke-width="{_f(.12*self.k)}"/>')
 
+    # Szerokości kolumn bocznych (część strefy) sprawdzane przy układzie centralnym.
+    UDZIALY_BOCZNE = (.18, .21, .24, .27, .30, .33, .36)
+    PRZEWAGA_GLOWNEJ = 1.5  # widok ogólny ma pozostać wyraźnie największy
+
+    def _zapasy(self):
+        """Miejsce na wymiar z boku (x) oraz wymiar i podpis pod rzutem (y)."""
+        k = self.k
+        return ((11 if self.wymiary_rzutow else 5) * k, (16 if self.wymiary_rzutow else 9) * k)
+
+    def _podkolumny(self, grupa, n):
+        """Rozdziel rzuty na n podkolumn o możliwie równej wysokości, w pierwotnej kolejności."""
+        kolumny = [[] for _ in range(n)]; wys = [0.] * n
+        for i in sorted(grupa, key=self._wys, reverse=True):
+            j = min(range(n), key=lambda j: wys[j])
+            kolumny[j].append(i); wys[j] += self._wys(i)
+        kolumny = [[i for i in grupa if i in kol] for kol in kolumny if kol]
+        return sorted(kolumny, key=lambda kol: grupa.index(kol[0]))  # czytamy od lewej jak na arkuszu
+
+    def _skala_kolumny(self, kolumny, szer, wys):
+        zx, zy = self._zapasy()
+        sz = szer / len(kolumny)
+        if sz < 30 * self.k:  # podpisy sąsiednich rzutów nie mogą na siebie wchodzić
+            return 0.
+        return min(min((wys - len(kol) * zy) / sum(map(self._wys, kol)),
+                       min((sz - zx) / self._szer(i) for i in kol)) for kol in kolumny)
+
+    def _bok(self, grupa, szer, wys):
+        """Najlepsze ułożenie jednej strony: jedna albo dwie podkolumny."""
+        if not grupa:
+            return float('inf'), []
+        warianty = [self._podkolumny(grupa, n) for n in (1, 2) if n <= len(grupa)]
+        return max(((self._skala_kolumny(k, szer, wys), k) for k in warianty), key=lambda t: t[0])
+
     def uklad_centralny(self, strefa, glowna, rzuty):
-        x,y,w,h = strefa; k=self.k
-        # Główna figura w środku, rzuty rozdzielone do dwóch kolumn.
-        boczna = .24*w; przerwa=3*k
-        gl = (x+boczna+przerwa,y,w-2*(boczna+przerwa),h-8*k)
-        grupy = (rzuty[::2],rzuty[1::2]); limity=[]
-        for grupa in grupy:
-            if not grupa: continue
-            for i in grupa:
-                limity.append(min((boczna-(14 if self.wymiary_rzutow else 5)*k)/self._szer(i),
-                                  (h/len(grupa)-(22 if self.wymiary_rzutow else 10)*k)/self._wys(i)))
-        if not limity or min(limity)<=0 or gl[2]<=0 or gl[3]<=0: return None
-        s=podzialka_zalecana(min(limity)); pola=[None]*len(self.figury)
-        pola[glowna]=self.pole_w_strefie(glowna,gl,1.)
-        for kol,grupa in enumerate(grupy):
-            for j,i in enumerate(grupa):
-                cx=x+boczna/2 if kol==0 else x+w-boczna/2
-                cy=y+h/len(grupa)*(j+.5)
-                pola[i]=Pole(i,cx+(3*k if self.wymiary_rzutow else 0),cy-(5*k if self.wymiary_rzutow else 3*k),s,self._szer(i)*s,self._wys(i)*s)
-        return pola,s
+        """Widok ogólny w środku, rzuty po obu stronach w jednej podziałce.
+
+        Szukamy podziału rzutów na strony, liczby podkolumn i szerokości kolumn
+        bocznych, który daje największą podziałkę rzutów z szeregu, przy
+        zachowaniu przewagi widoku ogólnego. Stała kolumna 27 % i jeden stos
+        rzutów dawały przy pięciu rzutach podziałkę 1:4 dla pokrętła Ø40.
+        """
+        x, y, w, h = strefa; k = self.k; przerwa = 3 * k
+        fx0, fx1, fy0, fy1 = self.figury[glowna].granice()
+        gw_m, gh_m = max(fx1 - fx0, 1e-6), max(fy1 - fy0, 1e-6)
+        najwiekszy = max(max(self._szer(i), self._wys(i)) for i in rzuty)
+        podzialy = []
+        n = len(rzuty)
+        for maska in range(1, 2 ** n) if n > 1 else (0,):
+            lewa = [i for b, i in enumerate(rzuty) if maska >> b & 1]
+            prawa = [i for i in rzuty if i not in lewa]
+            if n > 1 and (not prawa or (maska & 1) == 0):
+                continue  # pierwszy rzut zawsze po lewej: bez lustrzanych duplikatów
+            podzialy.append((lewa, prawa))
+        najlepszy = None
+        for udzial in self.UDZIALY_BOCZNE:
+            boczna = udzial * w
+            gl = (x + boczna + przerwa, y, w - 2 * (boczna + przerwa), h - 8 * k)
+            if gl[2] <= .3 * w:
+                continue
+            m = min(gl[2] * .96 / gw_m, gl[3] * .96 / gh_m)
+            for lewa, prawa in podzialy:
+                sl, kl = self._bok(lewa, boczna, h)
+                sp, kp = self._bok(prawa, boczna, h)
+                surowa = min(sl, sp)
+                if not 0 < surowa < float('inf'):
+                    continue
+                s = podzialka_zalecana(surowa)
+                if max(gw_m, gh_m) * m < self.PRZEWAGA_GLOWNEJ * najwiekszy * s:
+                    continue
+                klucz = (s, m)
+                if najlepszy is None or klucz > najlepszy[0]:
+                    najlepszy = (klucz, boczna, gl, kl, kp)
+        if najlepszy is None:
+            return None
+        (s, _), boczna, gl, kl, kp = najlepszy
+        pola = [None] * len(self.figury)
+        pola[glowna] = self.pole_w_strefie(glowna, gl, 1.)
+        _, zy = self._zapasy()
+        dx = 3 * k if self.wymiary_rzutow else 0
+        dy = zy / 2  # środek rysunku nad rezerwą na wymiar i podpis
+        for x_boku, kolumny in ((x, kl), (x + w - boczna, kp)):
+            for c, kol in enumerate(kolumny):
+                cx = x_boku + boczna * (c + .5) / len(kolumny)
+                zajete = sum(self._wys(i) * s + zy for i in kol)
+                odstep = max(0., h - zajete) / len(kol)
+                kursor = y
+                for i in kol:
+                    komorka = self._wys(i) * s + zy + odstep
+                    cy = kursor + komorka / 2
+                    pola[i] = Pole(i, cx + dx, cy - dy, s, self._szer(i) * s, self._wys(i) * s)
+                    kursor += komorka
+        return pola, s
 
     def podzial_figur(self):
         glowna = next((i for i, f in enumerate(self.figury) if f.rola == 'izometria'), 0)
@@ -487,13 +566,20 @@ class Plakat(Plansza):
         return pola
 
     def opisz_figury(self, pola, mapy, rzuty, skala):
+        k = self.k
         prostokaty = [(p.cx - p.w / 2, p.cy - p.h / 2, p.cx + p.w / 2, p.cy + p.h / 2) for p in pola]
+        # Wymiary rysujemy po literach, więc ich pasy (z lewej i pod rzutem) zastrzegamy z góry.
+        pasy = []
+        if self.wymiary_rzutow:
+            for i in rzuty:
+                x0, y0, x1, y1 = prostokaty[i]
+                pasy += [(x0 - 11 * k, y0, x0, y1), (x0, y1, x1, y1 + 9 * k)]
         for i, (f, (mapa, bufor)) in enumerate(zip(self.figury, mapy)):
             self.zglos('Odnośniki i wymiary', i, len(self.figury))
             if self.kolor_modelu=='rozstrzelony' and i not in rzuty:
                 self.numery_czesci(f,bufor)
             elif self.kolor_modelu not in ('minimal','rozstrzelony') and (i not in rzuty or f.rola=='przekroj'):
-                self.odnosniki(f, mapa, bufor, [r for j, r in enumerate(prostokaty) if j != i])
+                self.odnosniki(f, mapa, bufor, [r for j, r in enumerate(prostokaty) if j != i] + pasy)
             if i in rzuty and self.wymiary_rzutow:
                 self.wymiary(f, mapa)
             self.podpis_figury(f, pola[i], i in rzuty)
@@ -517,13 +603,36 @@ class Plakat(Plansza):
             self.warstwy['odnosniki'].append(f'<circle cx="{_f(x)}" cy="{_f(y)}" r="{_f(r)}" fill="white" stroke="#202020" stroke-width="{_f(.18*self.k)}"/>')
             self.warstwy['napisy'].append(f'<text x="{_f(x)}" y="{_f(y+1.1*self.k)}" font-family="sans-serif" text-anchor="middle" font-size="{_f(3.2*self.k)}" fill="#202020">{i+1}</text>')
 
+    @staticmethod
+    def _czysta_nazwa(f):
+        import re
+        return re.sub(r'\s*\(\d+(?:[.,]\d+)?:\d+(?:[.,]\d+)?\)$', '', re.sub(r'\d{3}$', '', f.nazwa.strip()))
+
+    def _nazwa_wzgledna(self, f):
+        """„Widok od +Z” z arkusza → „tył”/„dół”/„prawy” względem rzutów, które znamy."""
+        przeciwne = {'przód': 'tył', 'góra': 'dół', 'lewy': 'prawy', 'prawy': 'lewy'}
+        for g in self.figury:
+            nazwa = self._czysta_nazwa(g).casefold()
+            if g is f or nazwa not in przeciwne or not g.kierunek:
+                continue
+            iloczyn = sum(a * b for a, b in zip(f.kierunek, g.kierunek))
+            if iloczyn < -1 + 1e-6:
+                return przeciwne[nazwa]
+        return None
+
     def podpis_figury(self, f, pole, rzut):
         k = self.k
-        nazwy = {'Przód': 'widok z przodu', 'Góra': 'widok z góry', 'Lewy': 'widok z boku', 'Izometria': 'widok ogólny',
-                 'Widok od przeciwnej strony': 'widok z tyłu'}
-        nazwa = nazwy.get(f.nazwa, f.nazwa.lower() if f.rola != 'przekroj' else f.nazwa)
+        nazwy = {'przód': 'widok z przodu', 'góra': 'widok z góry', 'lewy': 'widok z boku', 'prawy': 'widok z boku',
+                 'dół': 'widok z dołu', 'tył': 'widok z tyłu', 'izometria': 'widok ogólny',
+                 'widok od przeciwnej strony': 'widok z tyłu'}
+        # Etykiety rzutów z arkusza mają przyrostki FreeCAD („Przód001”, „Izometria (2:1)”).
+        czysta = self._czysta_nazwa(f)
+        if czysta.casefold().startswith('widok od ') and f.kierunek:
+            czysta = self._nazwa_wzgledna(f) or czysta
+        nazwa = nazwy.get(czysta.casefold(), czysta.lower() if f.rola != 'przekroj' else czysta)
         y = pole.cy + pole.h / 2 + (14 if rzut and self.wymiary_rzutow else 7) * k
-        self.pisz(nazwa, pole.cx, y, 4.6 * k, 'figura', 'center')
+        self.pisz(nazwa, pole.cx, y, 4.6 * k, 'figura', 'center',
+                  limit=max(pole.w, 34*k) if 'figura' in self.lit.typografia else None)
 
     # ------------------------------------------------ wymiary
     def wymiary(self, f, mapa):
@@ -540,20 +649,32 @@ class Plakat(Plansza):
         b = (x - d * cos(kat) - s * sin(kat), y - d * sin(kat) + s * cos(kat))
         self.warstwy['wymiary'].append(f'<path d="{_droga((a, (x, y), b), True)}" fill="{self.tusz}" fill-opacity=".85"/>')
 
+    def _ciasny(self, a, b):
+        # Groty zachodzą na siebie: jak na arkuszu, przenosimy je na zewnątrz.
+        return abs(b - a) < 7 * self.k
+
     def wymiar_poziomy(self, xa, xb, y_od, y, wartosc):
         k = self.k
         for x in (xa, xb):
             self.linia((x, y_od + 1.2 * k), (x, y + 1.6 * k), .1, 'wymiary')
-        self.linia((xa, y), (xb, y), .12, 'wymiary')
-        self.grot(xa, y, pi); self.grot(xb, y, 0)
+        if self._ciasny(xa, xb):
+            self.linia((xa - 4 * k, y), (xb + 4 * k, y), .12, 'wymiary')
+            self.grot(xa, y, 0); self.grot(xb, y, pi)
+        else:
+            self.linia((xa, y), (xb, y), .12, 'wymiary')
+            self.grot(xa, y, pi); self.grot(xb, y, 0)
         self.pisz(liczba(wartosc), (xa + xb) / 2, y - 1.1 * k, 4.2 * k, 'wymiar', 'center')
 
     def wymiar_pionowy(self, ya, yb, x_od, x, wartosc):
         k = self.k
         for y in (ya, yb):
             self.linia((x_od - 1.2 * k, y), (x - 1.6 * k, y), .1, 'wymiary')
-        self.linia((x, ya), (x, yb), .12, 'wymiary')
-        self.grot(x, ya, pi / 2); self.grot(x, yb, -pi / 2)
+        if self._ciasny(ya, yb):
+            self.linia((x, ya + 4 * k), (x, yb - 4 * k), .12, 'wymiary')
+            self.grot(x, ya, -pi / 2); self.grot(x, yb, pi / 2)
+        else:
+            self.linia((x, ya), (x, yb), .12, 'wymiary')
+            self.grot(x, ya, pi / 2); self.grot(x, yb, -pi / 2)
         sy = (ya + yb) / 2
         self.pisz(liczba(wartosc), x - 1.1 * k, sy, 4.2 * k, 'wymiar', 'center', obrot=-90)
 
@@ -585,15 +706,26 @@ class Plakat(Plansza):
 
     def tytul_karty(self, tekst, x, y, w):
         k = self.k
-        self.pisz(tekst, x, y + 6 * k, 6.2 * k, 'naglowek')
+        self.pisz(tekst, x, y + 6 * k, 6.2 * k, 'naglowek',
+                  limit=w if 'naglowek' in self.lit.typografia else None)
         self.linia((x, y + 8.4 * k), (x + w * .62, y + 8.4 * k), .14)
         return y + 13 * k
 
     def lista(self, pozycje, x, y, w, dol, rozmiar):
         """Wypunktowanie pismem odręcznym; to, co się nie mieści, trafia do uwag."""
-        k = self.k; krok = rozmiar * 1.22
-        for poz in pozycje:
-            linie = self.zawin(poz, w - 5 * k, rozmiar)
+        k = self.k
+        rozmiar_pola = rozmiar
+        # Gdy szerszy krój doda wiersz, dopasuj tę kartę przed pominięciem danych.
+        # Ograniczony zakres zachowuje czytelność także dla długich zestawień.
+        proby = (1., .95, .90, .85, .80) if 'opis' in self.lit.typografia else (1.,)
+        for wsp in proby:
+            rozmiar = rozmiar_pola * wsp
+            krok = rozmiar * 1.22 * self.lit.interlinia()
+            bloki = [(poz, self.zawin(poz, w - 5 * k, rozmiar)) for poz in pozycje]
+            potrzeba = krok * sum(len(linie) for _, linie in bloki) + .45*k*max(0, len(bloki)-1)
+            if y + potrzeba <= dol:
+                break
+        for poz, linie in bloki:
             if y + krok * len(linie) > dol:
                 self.uwagi.append('Część danych nie zmieściła się na plakacie: ' + poz)
                 continue
@@ -604,23 +736,34 @@ class Plakat(Plansza):
         return y
 
     def dane_techniczne(self):
+        """Pozycje karty danych w kolejności ważności — brakujące miejsce zjada koniec listy."""
         krotko = (('Powierzchnie walcowe zewnętrzne:', 'Czopy:'), ('Gabaryt', 'Gabaryt'))
-        zdania = list(self.technologia)
+        opis = []
         for z in self.dane.get('_opis', ()):
             for dlugie, krotkie in krotko:
                 z = z.replace(dlugie, krotkie)
-            zdania.append(z.rstrip('.'))
+            opis.append(skroc_wyliczenie(z.rstrip('.')))
+        def wybierz(poczatek):
+            return [z for z in opis if z.startswith(poczatek)]
+        zespol = len(set(self.dane.get('_czesci') or ())) > 1 or bool(wybierz('Zespół'))
+        ogolne = wybierz('Zespół') + wybierz('Gabaryt')
         material = self.dane.get('Material')
         from rt_dane_tabliczki import brak_danych
         if not brak_danych(material):
-            zdania.append('Materiał: ' + str(material).strip())
+            ogolne.append('Materiał: ' + str(material).strip())
             v, g = objetosc_cm3(self.dane.get('_opis', ())), gestosc(str(material))
             if v is not None and g is not None:
                 m = v * g
                 tekst = f'{liczba(m / 1000, 2)} kg' if m >= 1000 else f'{liczba(m, 0)} g'
-                calosc = ' (całość, jeden materiał)' if len(self.dane.get('_czesci') or ()) > 1 else ''
-                zdania.append(f'Masa ok. {tekst}{calosc}')
-        return zdania
+                calosc = ' (całość, jeden materiał)' if zespol else ''
+                ogolne.append(f'Masa ok. {tekst}{calosc}')
+        cechy = [z.rstrip('.') for z in self.technologia]
+        # Pojedyncze otwory są już w cechach; podsumowanie powtarzałoby je (z wiertłem pod gwint).
+        otwory = wybierz('Otwory') if zespol or not cechy else []
+        reszta = [z for z in opis if z not in ogolne and not z.startswith(('Otwory', 'Czopy'))]
+        if zespol:
+            return ogolne + cechy + otwory + wybierz('Czopy') + reszta
+        return cechy + ogolne + otwory + wybierz('Czopy') + reszta
 
     def karta_danych(self, r):
         x, y, w, h = r
@@ -644,15 +787,24 @@ class Plakat(Plansza):
         return czesci[int(t.group(1)) - 1] if t and 1 <= int(t.group(1)) <= len(czesci) else opis
 
     def legenda(self, x, y, w, dol):
-        """Litery odnośników w kolumnach — tyle kolumn, ile mieści najdłuższy wpis."""
-        k = self.k; rozmiar = 3.6 * k; krok = rozmiar * 1.3
-        wpisy = [f'{a} — {self.nazwa_cechy(b)}' for a, b in self.legenda_liter]
+        """Litery odnośników w kolumnach; najpierw mniejsze pismo i więcej kolumn, potem pominięcie."""
+        k = self.k
+        litery = self.legenda_liter
+        if self.uzyte_litery:
+            # Legenda objaśnia litery widoczne na plakacie, a nie wszystkie cechy modelu.
+            litery = tuple((a, b) for a, b in litery if b in self.uzyte_litery)
+        wpisy = [f'{a} — {self.nazwa_cechy(b)}' for a, b in litery]
         if not wpisy:
             return
-        # Niskie pasmo poziome mieści mało wierszy, ale ma szerokość na trzecią kolumnę.
-        najdluzszy = max(self.szerokosc(t, rozmiar, 'notatka') for t in wpisy) + 4 * k
-        kolumny = max(1, min(3, int(w // najdluzszy)))
-        na_kolumne = max(1, int((dol - y) // krok))
+        for rozmiar in (3.6 * k, 3.3 * k, 3.0 * k):
+            krok = rozmiar * 1.3 * self.lit.interlinia()
+            najdluzszy = max(self.szerokosc(t, rozmiar, 'notatka') for t in wpisy) + 3 * k
+            kolumny = max(1, min(4, int(w // najdluzszy)))
+            na_kolumne = max(1, int((dol - y) // krok))
+            if kolumny * na_kolumne >= len(wpisy):
+                break
+        # Kolumny równej długości: przy 13 wpisach i 3 kolumnach 5 + 5 + 3, nie 4 + 4 + 4 + 1.
+        na_kolumne = min(na_kolumne, -(-len(wpisy) // kolumny))
         for n, wpis in enumerate(wpisy[:kolumny * na_kolumne]):
             c, r = divmod(n, na_kolumne)
             self.pisz(wpis, x + c * w / kolumny, y + r * krok, rozmiar, limit=w / kolumny - 2 * k)
@@ -698,7 +850,7 @@ class Plakat(Plansza):
             self.pisz(etykieta, x + 1.2 * k, yy + wys * .68, rozmiar_e, 'metadane', limit=kol - 2 * k)
             if not _puste(wartosc):
                 self.pisz(str(wartosc), x + kol + 1.5 * k, yy + wys * .72, min(4.2 * k, wys * .62), 'notatka',
-                          limit=w - kol - 3 * k)
+                          limit=w - kol - 3 * k, wlasne_pismo=i<2)
         self.linia((x, y + len(wiersze) * wys), (x + w, y + len(wiersze) * wys), .12)
         self.linia((x + kol, y), (x + kol, y + len(wiersze) * wys), .1)
 
@@ -729,7 +881,8 @@ class Plakat(Plansza):
             self.romb(cx + r * .93 * cos(a), cy + r * .93 * sin(a), .32 * k)
         nazwa = (self.teksty.get('tytul') or self.dane.get('Nazwa') or 'S').split()
         inicjaly = ''.join(s[0] for s in nazwa[:2]).upper() or 'S'
-        self.pisz(inicjaly, cx, cy + r * .1, r * .5, 'tytul', 'center')
+        self.pisz(inicjaly, cx, cy + r * .1, r * .5, 'tytul', 'center',
+                  limit=r*1.55 if 'tytul' in self.lit.typografia else None)
         rok = re.search(r'(\d{4})', str(self.dane.get('Data') or ''))
         if rok:
             self.pisz(rok.group(1), cx, cy + r * .48, min(2.6 * k, r * .2), 'metadane', 'center')

@@ -6,6 +6,7 @@ Siatka służy wyłącznie do zachowawczego testu zasłonięcia. To nie jest
 from dataclasses import dataclass
 from math import ceil, floor, hypot, isfinite, sqrt
 from typing import Callable
+from rt_budzet_siatki import teseluj_sciane
 
 ROZDZIELCZOSC = 220
 LIMIT_TROJKATOW = 30000
@@ -137,7 +138,7 @@ def z_scian_freecad(ksztalty, rzutuj, rzutuj_normalna, granice, skala, styl):
     siatki=[]; powierzchnie={}; licznik=0
     odchylka=.05
     for i,(f,typ) in enumerate(zip(sciany,typy)):
-        punkty,trojkaty=f.tessellate(odchylka)
+        punkty,trojkaty=teseluj_sciane(f,odchylka)
         licznik+=len(trojkaty)
         if not trojkaty or licznik>LIMIT_TROJKATOW: return None
         p=[rzutuj(q) for q in punkty]

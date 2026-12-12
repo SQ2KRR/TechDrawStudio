@@ -40,7 +40,11 @@ def odczytaj(pamiec, nazwa, ksztalt, analiza):
                 stat.obliczenia+=1; stat.czas_analiz_s+=perf_counter()-t
     t=perf_counter()
     try:
-        dane=ksztalt.exportBrepToString()
+        # OCCT podczas cięcia może zmienić flagę Free zewnętrznego
+        # elementu BREP. Niezależna kopia przywraca ten sam stan flagi,
+        # zachowując położenie, orientację i geometrię całego źródła.
+        kopia = ksztalt.copy(False) if hasattr(ksztalt, 'copy') else ksztalt
+        dane=kopia.exportBrepToString()
         if isinstance(dane,str): dane=dane.encode('utf-8')
         if not isinstance(dane,bytes) or not dane: raise ValueError('Brak BREP')
         podpis=sha256(dane).hexdigest()

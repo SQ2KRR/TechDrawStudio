@@ -1,4 +1,5 @@
 """Jawnie uruchamiane narzędzia diagnostyczne. Nie zmieniają układu automatu."""
+from rt_zgodnosc import arkusz_widoku
 import json
 
 
@@ -56,7 +57,7 @@ def _minimum(zaz):
             if o.TypeId=='TechDraw::DrawProjGroup':
                 a=getattr(o,'Anchor',None)
                 if a is not None and a.Name in wid: zachowaj.add(a.Name)
-        lokalne=[v.Name for v in wid.values() if v.findParentPage() is not None and v.findParentPage().Name==p.Name]
+        lokalne=[v.Name for v in wid.values() if getattr(arkusz_widoku(v), "Name", None)==p.Name]
         if lokalne and not zachowaj.intersection(lokalne): zachowaj.add(sorted(lokalne)[0])
     d=z_planu(pl,zachowaj,zaleznosci)
     d['stan']='niepelne_pokrycie' if d['brak'] or not d['liczba_wymagan'] else 'propozycja_do_sprawdzenia'
@@ -111,9 +112,11 @@ class Narzedzie:
                 from pathlib import Path
                 if Q.QMessageBox.question(Gui.getMainWindow(),t,'Ilustracja celowo pomija wybrane cechy. Nie używaj jej do produkcji. Operacje OCCT mogą chwilowo blokować interfejs. Kontynuować?',Q.QMessageBox.Yes|Q.QMessageBox.No,Q.QMessageBox.No)!=Q.QMessageBox.Yes: return
                 svg,d=z_wyboru(Gui.Selection.getSelectionEx())
-                sciezka,_=Q.QFileDialog.getSaveFileName(Gui.getMainWindow(),t,'Uproszczona-ilustracja.svg','SVG (*.svg)')
+                from rt_eksport import dialog_zapisu
+                sciezka=dialog_zapisu(Gui.getMainWindow(),'Uproszczona-ilustracja','svg',
+                                      lambda plik: Path(plik).write_text(svg,encoding='utf-8'))
                 if not sciezka: return
-                Path(sciezka).write_text(svg,encoding='utf-8'); d['zapisano']=sciezka
+                d['zapisano']=sciezka
             else:
                 from rt_warsztat import Q
                 from rt_audyt_zapisu import sprawdz_kopie

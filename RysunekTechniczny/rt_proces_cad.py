@@ -1,5 +1,6 @@
 """Adapter końcowej automatyki. Pracuje tylko na jawnie przekazanych arkuszach."""
 import FreeCAD as App
+from rt_jezyk import tr
 from rt_proces import zakoncz, podsumuj, utracone_dane, wybor_z_danych
 from rt_punkt_kontrolny_cad import podpis_stron
 from rt_plan_dokumentacji_cad import przygotuj, wykonaj
@@ -50,7 +51,7 @@ def opracuj_bez_dialogu(strony, postep=None, wybor=None, wybor_danych=None, *, z
     def odczytaj():
         sprawdz()
         for i,p in enumerate(strony,1):
-            if not zglos(f'Przeliczanie arkusza {i}/{len(strony)}'): raise InterruptedError('Anulowano kontrolę.')
+            if not zglos(tr('Przeliczanie arkusza')+f' {i}/{len(strony)}'): raise InterruptedError('Anulowano kontrolę.')
             gotowy(p)
         return przygotuj(strony,zglos,zwarte=zwarte,pamiec=pamiec)
     def zapis(wid, wybrane, wpisy):
@@ -62,20 +63,23 @@ def opracuj_bez_dialogu(strony, postep=None, wybor=None, wybor_danych=None, *, z
     return replace(wynik,raport=wynik.raport+"\n\n"+pamiec.raport())
 
 
-def opracuj(strony, rodzic=None, zatwierdz=False, *, zwarte=False):
+def opracuj(strony, rodzic=None, zatwierdz=False, *, zwarte=False, etap=(0, 0)):
+    n, razem = etap
     strony=tuple(strony)
     dialog_postepu=None
     if rodzic is not None:
-        dialog_postepu=Q.QProgressDialog('Przygotowanie dokumentacji…','Anuluj',0,0,rodzic)
-        dialog_postepu.setWindowTitle('Opracowanie dokumentacji')
+        dialog_postepu=Q.QProgressDialog(tr('Przygotowanie dokumentacji…'),tr('Anuluj'),0,razem,rodzic)
+        dialog_postepu.setWindowTitle(tr('Opracowanie dokumentacji'))
+        if razem: dialog_postepu.setValue(n)
         dialog_postepu.setWindowModality(QtCore.Qt.ApplicationModal)
         dialog_postepu.setAutoClose(False); dialog_postepu.setAutoReset(False)
         dialog_postepu.setMinimumDuration(0); dialog_postepu.show()
     def postep(opis):
         if dialog_postepu is None: return True
         if dialog_postepu.wasCanceled(): return False
-        if hasattr(rodzic,'postep'): rodzic.postep(opis)
-        dialog_postepu.setLabelText(opis+'\nMożna przerwać między arkuszami, nie w trakcie operacji jądra.')
+        if hasattr(rodzic,'postep'): rodzic.postep(opis, n, razem)
+        stan = f'  {n}/{razem}  ·  {100*n//razem}%' if razem else ''
+        dialog_postepu.setLabelText(tr(opis)+stan+'\n'+tr('Można przerwać między etapami obliczeń.'))
         # Dialog modalny chroni przed zwykłą edycją dokumentu w trakcie przebiegu.
         QtCore.QCoreApplication.processEvents()
         if dialog_postepu.wasCanceled(): return False
