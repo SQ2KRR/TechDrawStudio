@@ -1,0 +1,153 @@
+{
+  "version": "0.2.0",
+  "reference": "Precision 02 · Kaliber",
+  "themes": {
+    "light": {
+      "base": "#ffffff",
+      "panel": "#eef0f3",
+      "raised": "#f7f8fa",
+      "sunken": "#e4e7eb",
+      "line": "#d3d8de",
+      "field": "#77808c",
+      "ink": "#16191e",
+      "muted": "#4b535e",
+      "faint": "#5f6874",
+      "accent": "#2456ae",
+      "primary": "#2456ae",
+      "on": "#ffffff",
+      "scale": "#9aa3ae",
+      "ok": "#1b7a33",
+      "warn": "#8f5b00",
+      "warnfill": "#f2a900",
+      "error": "#be1e2d",
+      "canvas": "#e4e7eb",
+      "canvas2": "#f7f8fa",
+      "grid": "#61849e",
+      "shadow": "0 8px 30px #16191e14",
+      "space": "14px",
+      "control": "32px"
+    },
+    "dark": {
+      "base": "#121418",
+      "panel": "#1b1e23",
+      "raised": "#23272d",
+      "sunken": "#0d0f12",
+      "line": "#30353d",
+      "field": "#69727e",
+      "ink": "#e9ecf0",
+      "muted": "#b3bac4",
+      "faint": "#959eaa",
+      "accent": "#79a6f2",
+      "primary": "#79a6f2",
+      "on": "#0d0f12",
+      "scale": "#5a626d",
+      "ok": "#52c46e",
+      "warn": "#f2b53c",
+      "warnfill": "#f2b53c",
+      "error": "#ff6b6b",
+      "canvas": "#16191e",
+      "canvas2": "#23272d",
+      "grid": "#8bacc0",
+      "shadow": "0 10px 40px #0004",
+      "space": "14px",
+      "control": "32px"
+    },
+    "contrast": {
+      "base": "#000000",
+      "panel": "#000000",
+      "raised": "#0a0a0a",
+      "sunken": "#000000",
+      "line": "#ffffff",
+      "field": "#ffffff",
+      "ink": "#ffffff",
+      "muted": "#ffffff",
+      "faint": "#e6e6e6",
+      "accent": "#9cc2ff",
+      "primary": "#9cc2ff",
+      "on": "#000000",
+      "scale": "#ffffff",
+      "ok": "#7cff9b",
+      "warn": "#ffe14d",
+      "warnfill": "#ffe14d",
+      "error": "#ff8a8a",
+      "canvas": "#0a0a0a",
+      "canvas2": "#141414",
+      "grid": "#ffffff",
+      "shadow": "0 0 0 #0000",
+      "space": "14px",
+      "control": "32px"
+    }
+  },
+  "density": {
+    "standard": {
+      "space": 12,
+      "control": 32,
+      "font": 13
+    },
+    "compact": {
+      "space": 8,
+      "control": 28,
+      "font": 12
+    }
+  },
+  "module_themes": {
+    "surface": {
+      "light": "#b04a14",
+      "dark": "#f0915a",
+      "contrast": "#ffb27f"
+    },
+    "tech": {
+      "light": "#2456ae",
+      "dark": "#79a6f2",
+      "contrast": "#9cc2ff"
+    },
+    "thread": {
+      "light": "#0a7563",
+      "dark": "#3fc2aa",
+      "contrast": "#6fe6cf"
+    },
+    "color": {
+      "light": "#a2338a",
+      "dark": "#e27fcd",
+      "contrast": "#ff9ee8"
+    }
+  },
+  "module": {
+    "surface": "#f0915a",
+    "tech": "#79a6f2",
+    "thread": "#3fc2aa",
+    "color": "#e27fcd"
+  },
+  "fonts": {
+    "text": "IBM Plex Sans",
+    "numbers": "IBM Plex Mono",
+    "files": "czcionki/*.ttf (SIL OFL 1.1)"
+  },
+  "metrics": {
+    "radius": 4,
+    "stroke": 1.5,
+    "icon_grid": 24,
+    "inspector_width": 335,
+    "tree_width": 184,
+    "radius_field": 2,
+    "radius_card": 6
+  },
+  "icons": {
+    "surface": "M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10 M3 12l9 7 9-7 M7 5l9 4 M7 9l5 4",
+    "thread": "M5 5q7-5 14 0v14q-7 5-14 0z M5 5q7 5 14 0 M5 9q7 5 14-1 M5 13q7 5 14-1 M5 17q7 5 14-1",
+    "tech": "M4 5h13v13H4z M7 8h7v7H7z M4 2h13 M4 1v2 M17 1v2 M20 5v13 M19 5h2 M19 18h2",
+    "color": "M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10 M3 12l9 4 9-4",
+    "select": "M4 4h5 M4 4v5 M20 4h-5 M20 4v5 M4 20h5 M4 20v-5 M20 20h-5 M20 20v-5 M8 8l8 3-4 2-2 4z",
+    "brush": "M14 4l6 6-9 9-6-6z M5 13c-5 2-2 7-4 9 6 0 9-2 10-3",
+    "bucket": "M3 12l8-8 9 9-8 8z M11 4l-3-3 M3 12h17 M22 15q4 5 0 6q-4-1 0-6",
+    "drop": "M6 17L17 6 M14 3l7 7 M4 16l4 4-5 1z M15 5l4-4 4 4-4 4",
+    "cross": "M3 12h18 M12 3v18 M8 8l8 8 M8 16l8-8",
+    "ruler": "M3 17L17 3l4 4L7 21z M7 13l3 3 M11 9l3 3 M15 5l3 3",
+    "section": "M3 4h18v16H3z M12 2v20 M4 16l7-7 M4 10l5-5 M8 19l3-3",
+    "export": "M12 2v13 M7 10l5 5 5-5 M4 15v6h16v-6",
+    "gear": "M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5 5l3 3 M16 16l3 3 M5 19l3-3 M16 8l3-3 M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10",
+    "check": "M4 12l5 5L20 6",
+    "grid": "M3 3h18v18H3z M9 3v18 M15 3v18 M3 9h18 M3 15h18",
+    "pair": "M3 4h7v16H3z M14 4h7v16h-7z M3 8h7 M3 12h7 M3 16h7 M14 8h7 M14 12h7 M14 16h7"
+  }
+}

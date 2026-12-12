@@ -34,7 +34,7 @@ The main interface is available in Polish and English, with an independent choic
 
 ### Installation (preview)
 
-Once an authorised installation ZIP is published, close FreeCAD, extract the archive and copy the `RysunekTechniczny` folder into your personal `Mod` directory. Back up any previous copy outside `Mod`. To locate the directory, run in the FreeCAD Python console:
+The current repository is a **source preview**, not an installation package. See [source preview notes](README_SOURCE.md) and [resource inventory](BRAKUJACE_ZASOBY.json). Once a complete installation ZIP is published, close FreeCAD, extract the archive and copy the `RysunekTechniczny` folder into your personal `Mod` directory. Back up any previous copy outside `Mod`. To locate the directory, run in the FreeCAD Python console:
 
 ```python
 import os
@@ -60,7 +60,7 @@ To niezależny, hobbystyczny dodatek do FreeCAD, łączący współczesny rysune
 
 ### Instalacja (wersja testowa)
 
-Po udostępnieniu zatwierdzonego pakietu ZIP zamknij FreeCAD, rozpakuj archiwum i skopiuj folder `RysunekTechniczny` do katalogu `Mod` użytkownika. Poprzednią wersję zachowaj poza `Mod`. Położenie katalogu można odczytać z konsoli Pythona poleceniem podanym w instrukcji angielskiej powyżej. Uruchom program i wybierz środowisko **Rysunek techniczny**. W menu nagłówka wybierzesz język interfejsu; zmiana wymaga restartu.
+Obecne repozytorium jest **podglądem źródeł**, a nie pakietem instalacyjnym. Zobacz [informacje o źródłach](README_SOURCE.md) i [wykaz brakujących zasobów](BRAKUJACE_ZASOBY.json). Po udostępnieniu zatwierdzonego pakietu ZIP zamknij FreeCAD, rozpakuj archiwum i skopiuj folder `RysunekTechniczny` do katalogu `Mod` użytkownika. Poprzednią wersję zachowaj poza `Mod`. Położenie katalogu można odczytać z konsoli Pythona poleceniem podanym w instrukcji angielskiej powyżej. Uruchom program i wybierz środowisko **Rysunek techniczny**. W menu nagłówka wybierzesz język interfejsu; zmiana wymaga restartu.
 
 ## Gallery / Galeria
 
@@ -90,9 +90,9 @@ The following are the actual style selector thumbnails from the 0.9.0 package, n
 
 ## Release status / Stan wydania
 
-**0.9.0 — development preview, not 1.0.** The original code is intended for MIT distribution. Source and installation archive are pending final asset review and GUI acceptance. This repository currently contains documentation and gallery only. Automated non-CAD tests cover layout, paper, numbering, text rendering and language resources; actual drawing quality must still be reviewed in FreeCAD. Always verify dimensions, threads, tolerances, material and completeness before manufacturing. No certification is claimed.
+**0.9.0 — development preview, not 1.0.** The original code is published under MIT in [RysunekTechniczny](RysunekTechniczny). The complete installation archive remains pending asset review and GUI acceptance. The source preview deliberately omits fonts, glyph atlases and historical texture resources. See [changelog](CHANGELOG.md) and [acceptance tests](RysunekTechniczny/TESTY_WYDANIA.md). Automated non-CAD tests cover layout, paper, numbering, text rendering and language resources; actual drawing quality must still be reviewed in FreeCAD. Always verify dimensions, threads, tolerances, material and completeness before manufacturing. No certification is claimed.
 
-**0.9.0 — wydanie testowe, nie 1.0.** Kod własny przeznaczono do dystrybucji na licencji MIT. Pakiet instalacyjny i kod czekają na końcowy przegląd zasobów oraz odbiór w FreeCAD. Repozytorium zawiera obecnie dokumentację i galerię. Testy automatyczne bez CAD obejmują m.in. układ, papier, numerację, renderowanie tekstu i zasoby językowe. Przed produkcją konieczna jest kontrola dokumentacji. Nie deklarujemy certyfikacji ani pełnej zgodności normowej.
+**0.9.0 — wydanie testowe, nie 1.0.** Kod własny opublikowano na licencji MIT w katalogu [RysunekTechniczny](RysunekTechniczny). Kompletny pakiet instalacyjny wymaga przeglądu zasobów i odbioru w FreeCAD. Podgląd źródeł celowo nie zawiera czcionek, atlasów glifów i tekstur historycznych. Zobacz [historię zmian](CHANGELOG.md) oraz [testy odbiorcze](RysunekTechniczny/TESTY_WYDANIA.md). Testy automatyczne bez CAD obejmują m.in. układ, papier, numerację, renderowanie tekstu i zasoby językowe. Przed produkcją konieczna jest kontrola dokumentacji. Nie deklarujemy certyfikacji ani pełnej zgodności normowej.
 
 ## License / Licencja
 

@@ -1,0 +1,5 @@
+Autorska geometria STUDIO, 2026. Dwie odmiany kreślarskie, do użytku w TechDraw Studio.
+Inspiracja historyczna: A. Rogiński, Kreślenie techniczne, Warszawa 1931, strony 11–13.
+https://bcpw.bg.pw.edu.pl/Content/4674/PDF/arkt31.pdf
+Nie jest wierną reprodukcją normy ani deklaracją zgodności z aktualnym ISO.
+Źródło geometryczne w tym katalogu. Zależności budowy: fontTools, Shapely; nie są wymagane w FreeCAD.

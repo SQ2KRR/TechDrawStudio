@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:freecad="http://www.freecadweb.org/wiki/index.php?title=Svg_Namespace" width="297mm" height="210mm" viewBox="0 0 297 210">
+<rect x="5" y="5" width="287" height="200" fill="none" stroke="black" stroke-width="0.7"/>
+<rect id="tabliczka-lwow1931" x="112" y="165" width="180" height="40" fill="none" stroke="black" stroke-width="0.6"/>
+<path d="M112 177L292 177" fill="none" stroke="black" stroke-width="0.4"/>
+<path d="M112 187L292 187" fill="none" stroke="black" stroke-width="0.2"/>
+<path d="M112 196L292 196" fill="none" stroke="black" stroke-width="0.2"/>
+<path d="M224 165L224 177" fill="none" stroke="black" stroke-width="0.2"/>
+<path d="M204 177L204 187" fill="none" stroke="black" stroke-width="0.2"/>
+<path d="M240 177L240 187" fill="none" stroke="black" stroke-width="0.2"/>
+<path d="M266 177L266 187" fill="none" stroke="black" stroke-width="0.2"/>
+<path d="M202 187L202 196" fill="none" stroke="black" stroke-width="0.2"/>
+<path d="M202 196L202 205" fill="none" stroke="black" stroke-width="0.2"/>
+<path d="M257 196L257 205" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="113.5" y="168.1" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.5">Nazwa przedmiotu</text>
+<text x="113.5" y="175.4" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="5" freecad:editable="Nazwa"><tspan>—</tspan></text>
+<text x="225.5" y="168.1" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.5">Nr rysunku</text>
+<text x="225.5" y="175.4" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="5" freecad:editable="Numer"><tspan>—</tspan></text>
+<text x="113.5" y="180.1" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.5">Materjał</text>
+<text x="113.5" y="185.4" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="3.5" freecad:editable="Material"><tspan>—</tspan></text>
+<text x="205.5" y="180.1" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.5">Podziałka</text>
+<text x="205.5" y="185.4" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="3.5" freecad:editable="Skala"><tspan>—</tspan></text>
+<text x="241.5" y="180.1" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.5">Format</text>
+<text x="241.5" y="185.4" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="3.5" freecad:editable="Format"><tspan>—</tspan></text>
+<text x="267.5" y="180.1" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.5">Arkusz</text>
+<text x="267.5" y="185.4" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="3.5" freecad:editable="Arkusz"><tspan>—</tspan></text>
+<text x="113.5" y="190.1" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.5">Tolerancje ogólne</text>
+<text x="113.5" y="194.4" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="3.5" freecad:editable="Tolerancje"><tspan>—</tspan></text>
+<text x="203.5" y="190.1" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.5">Obróbka</text>
+<text x="203.5" y="194.4" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="3.5" freecad:editable="Technologia"><tspan>—</tspan></text>
+<text x="113.5" y="199.1" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.5">Kreślił</text>
+<text x="113.5" y="203.4" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="3.5" freecad:editable="Autor"><tspan>—</tspan></text>
+<text x="203.5" y="199.1" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.5">Data</text>
+<text x="203.5" y="203.4" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="3.5" freecad:editable="Data"><tspan>—</tspan></text>
+<text x="258.5" y="199.1" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.5">Zmiana</text>
+<text x="258.5" y="203.4" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="3.5" freecad:editable="Rewizja"><tspan>—</tspan></text>
+</svg>

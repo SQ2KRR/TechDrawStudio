@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:freecad="http://www.freecadweb.org/wiki/index.php?title=Svg_Namespace" width="420mm" height="297mm" viewBox="0 0 420 297">
+<rect x="20" y="5" width="395" height="287" fill="none" stroke="black" stroke-width="0.7"/>
+<rect id="tabliczka-gost" x="230" y="237" width="185" height="55" fill="none" stroke="black" stroke-width="0.7"/>
+<path d="M295 237L295 292" fill="none" stroke="black" stroke-width="0.7"/>
+<path d="M230 247L295 247" fill="none" stroke="black" stroke-width="0.25"/>
+<path d="M230 252L295 252" fill="none" stroke="black" stroke-width="0.25"/>
+<path d="M230 257L295 257" fill="none" stroke="black" stroke-width="0.7"/>
+<path d="M230 262L295 262" fill="none" stroke="black" stroke-width="0.7"/>
+<path d="M230 267L295 267" fill="none" stroke="black" stroke-width="0.25"/>
+<path d="M230 272L295 272" fill="none" stroke="black" stroke-width="0.25"/>
+<path d="M230 277L295 277" fill="none" stroke="black" stroke-width="0.25"/>
+<path d="M230 282L295 282" fill="none" stroke="black" stroke-width="0.25"/>
+<path d="M230 287L295 287" fill="none" stroke="black" stroke-width="0.25"/>
+<path d="M237 252L237 262" fill="none" stroke="black" stroke-width="0.7"/>
+<path d="M247 252L247 292" fill="none" stroke="black" stroke-width="0.7"/>
+<path d="M270 252L270 292" fill="none" stroke="black" stroke-width="0.7"/>
+<path d="M285 252L285 292" fill="none" stroke="black" stroke-width="0.7"/>
+<text x="231" y="240.2" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="1.8"><tspan>Tolerancje ogólne</tspan></text>
+<text x="262.5" y="243.9" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.5" freecad:editable="Tolerancje" text-anchor="middle"><tspan>—</tspan></text>
+<text x="231" y="250.4" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="1.6"><tspan>Technologia</tspan></text>
+<text x="271.5" y="250.328" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.3" freecad:editable="Technologia" text-anchor="middle"><tspan>—</tspan></text>
+<text x="233.5" y="255.4" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.5" freecad:editable="Rewizja" text-anchor="middle"><tspan>—</tspan></text>
+<text x="233.5" y="260.7" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.2" text-anchor="middle"><tspan>Zm.</tspan></text>
+<text x="242" y="260.7" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.2" text-anchor="middle"><tspan>Ark.</tspan></text>
+<text x="258.5" y="260.7" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.2" text-anchor="middle"><tspan>Nr dokum.</tspan></text>
+<text x="277.5" y="260.7" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.2" text-anchor="middle"><tspan>Podp.</tspan></text>
+<text x="290" y="260.7" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.2" text-anchor="middle"><tspan>Data</tspan></text>
+<text x="231" y="265.7" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.1"><tspan>Oprac.</tspan></text>
+<text x="258.5" y="265.4" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.5" freecad:editable="Autor" text-anchor="middle"><tspan>—</tspan></text>
+<text x="231" y="270.7" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.1"><tspan>Spraw.</tspan></text>
+<text x="258.5" y="270.4" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.5" freecad:editable="Sprawdzil" text-anchor="middle"><tspan>—</tspan></text>
+<text x="231" y="275.7" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.1"><tspan>Kontr. techn.</tspan></text>
+<text x="231" y="285.7" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.1"><tspan>Kontr. norm.</tspan></text>
+<text x="231" y="290.7" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.1"><tspan>Zatw.</tspan></text>
+<text x="258.5" y="290.4" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.5" freecad:editable="Zatwierdzil" text-anchor="middle"><tspan>—</tspan></text>
+<text x="290" y="265.184" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="1.9" freecad:editable="Data" text-anchor="middle"><tspan>—</tspan></text>
+<path d="M295 252L415 252" fill="none" stroke="black" stroke-width="0.7"/>
+<path d="M365 252L365 292" fill="none" stroke="black" stroke-width="0.7"/>
+<path d="M295 277L415 277" fill="none" stroke="black" stroke-width="0.7"/>
+<text x="297" y="240.2" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="1.8"><tspan>Oznaczenie dokumentu</tspan></text>
+<text x="355" y="247.3" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="5" freecad:editable="Numer" text-anchor="middle"><tspan>—</tspan></text>
+<text x="297" y="255.2" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="1.8"><tspan>Nazwa</tspan></text>
+<text x="330" y="267.12" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="4.5" freecad:editable="Nazwa" text-anchor="middle"><tspan>—</tspan></text>
+<text x="297" y="280.2" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="1.8"><tspan>Materiał</tspan></text>
+<text x="330" y="286.76" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="3.5" freecad:editable="Material" text-anchor="middle"><tspan>—</tspan></text>
+<path d="M365 257L415 257" fill="none" stroke="black" stroke-width="0.7"/>
+<path d="M380 252L380 272" fill="none" stroke="black" stroke-width="0.7"/>
+<path d="M397 252L397 272" fill="none" stroke="black" stroke-width="0.7"/>
+<path d="M370 257L370 272" fill="none" stroke="black" stroke-width="0.25"/>
+<path d="M375 257L375 272" fill="none" stroke="black" stroke-width="0.25"/>
+<path d="M365 272L415 272" fill="none" stroke="black" stroke-width="0.7"/>
+<path d="M385 272L385 277" fill="none" stroke="black" stroke-width="0.25"/>
+<text x="372.5" y="255.6" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.2" text-anchor="middle"><tspan>Lit.</tspan></text>
+<text x="388.5" y="255.6" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.2" text-anchor="middle"><tspan>Masa</tspan></text>
+<text x="406" y="255.6" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.2" text-anchor="middle"><tspan>Skala</tspan></text>
+<text x="372.5" y="265.76" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="3.5" freecad:editable="Litera" text-anchor="middle"><tspan>—</tspan></text>
+<text x="388.5" y="265.76" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="3.5" freecad:editable="Masa" text-anchor="middle"><tspan>—</tspan></text>
+<text x="406" y="265.76" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="3.5" freecad:editable="Skala" text-anchor="middle"><tspan>—</tspan></text>
+<text x="366" y="275.6" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="1.9"><tspan>Arkusz / arkuszy</tspan></text>
+<text x="400" y="275.4" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.5" freecad:editable="Arkusz" text-anchor="middle"><tspan>—</tspan></text>
+<text x="367" y="280.2" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="1.8"><tspan>Jednostka</tspan></text>
+<text x="390" y="286.58" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="3" freecad:editable="Jednostka" text-anchor="middle"><tspan>—</tspan></text>
+<rect x="20" y="5" width="70" height="14" fill="none" stroke="black" stroke-width="0.7"/>
+<rect x="8" y="267" width="12" height="25" fill="none" stroke="black" stroke-width="0.7"/>
+<path d="M13 267V292" stroke="black" stroke-width="0.25" fill="none"/>
+<text x="11.6" y="279.5" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2" text-anchor="middle" transform="rotate(-90 11.6 279.5)"><tspan>Nr inw. oryg.</tspan></text>
+<rect x="8" y="232" width="12" height="35" fill="none" stroke="black" stroke-width="0.7"/>
+<path d="M13 232V267" stroke="black" stroke-width="0.25" fill="none"/>
+<text x="11.6" y="249.5" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2" text-anchor="middle" transform="rotate(-90 11.6 249.5)"><tspan>Podpis i data</tspan></text>
+<rect x="8" y="207" width="12" height="25" fill="none" stroke="black" stroke-width="0.7"/>
+<path d="M13 207V232" stroke="black" stroke-width="0.25" fill="none"/>
+<text x="11.6" y="219.5" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2" text-anchor="middle" transform="rotate(-90 11.6 219.5)"><tspan>Zam. nr inw.</tspan></text>
+<rect x="8" y="182" width="12" height="25" fill="none" stroke="black" stroke-width="0.7"/>
+<path d="M13 182V207" stroke="black" stroke-width="0.25" fill="none"/>
+<text x="11.6" y="194.5" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2" text-anchor="middle" transform="rotate(-90 11.6 194.5)"><tspan>Nr inw. dubl.</tspan></text>
+<rect x="8" y="147" width="12" height="35" fill="none" stroke="black" stroke-width="0.7"/>
+<path d="M13 147V182" stroke="black" stroke-width="0.25" fill="none"/>
+<text x="11.6" y="164.5" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2" text-anchor="middle" transform="rotate(-90 11.6 164.5)"><tspan>Podpis i data</tspan></text>
+<text x="295" y="295.6" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.2" text-anchor="start"><tspan>Kopiował</tspan></text>
+<text x="375" y="295.6" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.2" text-anchor="start"><tspan>Format</tspan></text>
+<text x="387" y="295.6" font-family="STUDIO Kreslarskie 1931" font-style="normal" font-size="2.2" text-anchor="start" freecad:editable="Format"><tspan>—</tspan></text>
+</svg>

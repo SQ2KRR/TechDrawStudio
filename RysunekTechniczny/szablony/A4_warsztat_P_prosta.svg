@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:freecad="http://www.freecadweb.org/wiki/index.php?title=Svg_Namespace" width="210mm" height="297mm" viewBox="0 0 210 297">
+<rect x="5" y="5" width="200" height="287" fill="none" stroke="black" stroke-width="0.5"/>
+<g id="rt_ramki"><rect x="1" y="1" width="208" height="295" fill="none" stroke="black" stroke-width="0.25"/></g>
+<rect x="25" y="258" width="120" height="10" fill="none" stroke="black" stroke-width="0.25"/>
+<text x="26.5" y="260.7" font-family="sans-serif" font-size="2.3">Nazwa części</text>
+<text x="26.5" y="266.4" font-family="sans-serif" font-style="normal" font-size="4" freecad:editable="Nazwa"><tspan>—</tspan></text>
+<rect x="145" y="258" width="60" height="10" fill="none" stroke="black" stroke-width="0.25"/>
+<text x="146.5" y="260.7" font-family="sans-serif" font-size="2.3">Numer rysunku</text>
+<text x="146.5" y="266.4" font-family="sans-serif" font-style="normal" font-size="4" freecad:editable="Numer"><tspan>—</tspan></text>
+<rect x="25" y="268" width="80" height="8" fill="none" stroke="black" stroke-width="0.25"/>
+<text x="26.5" y="270.7" font-family="sans-serif" font-size="2.3">Materiał / gatunek</text>
+<text x="26.5" y="274.4" font-family="sans-serif" font-style="normal" font-size="3.2" freecad:editable="Material"><tspan>—</tspan></text>
+<rect x="105" y="268" width="28" height="8" fill="none" stroke="black" stroke-width="0.25"/>
+<text x="106.5" y="270.7" font-family="sans-serif" font-size="2.3">Skala</text>
+<text x="106.5" y="274.4" font-family="sans-serif" font-style="normal" font-size="3.2" freecad:editable="Skala"><tspan>—</tspan></text>
+<rect x="133" y="268" width="20" height="8" fill="none" stroke="black" stroke-width="0.25"/>
+<text x="134.5" y="270.7" font-family="sans-serif" font-size="2.3">Format</text>
+<text x="134.5" y="274.4" font-family="sans-serif" font-style="normal" font-size="3.2" freecad:editable="Format"><tspan>—</tspan></text>
+<rect x="153" y="268" width="32" height="8" fill="none" stroke="black" stroke-width="0.25"/>
+<text x="154.5" y="270.7" font-family="sans-serif" font-size="2.3">Arkusz</text>
+<text x="154.5" y="274.4" font-family="sans-serif" font-style="normal" font-size="3.2" freecad:editable="Arkusz"><tspan>—</tspan></text>
+<rect x="185" y="268" width="20" height="8" fill="none" stroke="black" stroke-width="0.25"/>
+<path d="M187.5 270.5 L193.5 269 L193.5 275 L187.5 273.5 Z" fill="none" stroke="black" stroke-width="0.35"/>
+<circle cx="199.5" cy="272" r="3" fill="none" stroke="black" stroke-width="0.35"/>
+<circle cx="199.5" cy="272" r="1.5" fill="none" stroke="black" stroke-width="0.35"/>
+<path d="M186.9 272 H194.1 M195.9 272 H203.1 M199.5 268.4 V275.6" fill="none" stroke="black" stroke-width="0.18" stroke-dasharray="2,0.5,0.3,0.5"/>
+<rect x="25" y="276" width="75" height="8" fill="none" stroke="black" stroke-width="0.25"/>
+<text x="26.5" y="278.7" font-family="sans-serif" font-size="2.3">Opracował</text>
+<text x="26.5" y="282.4" font-family="sans-serif" font-style="normal" font-size="3.2" freecad:editable="Autor"><tspan>—</tspan></text>
+<rect x="100" y="276" width="65" height="8" fill="none" stroke="black" stroke-width="0.25"/>
+<text x="101.5" y="278.7" font-family="sans-serif" font-size="2.3">Data</text>
+<text x="101.5" y="282.4" font-family="sans-serif" font-style="normal" font-size="3.2" freecad:editable="Data"><tspan>—</tspan></text>
+<rect x="165" y="276" width="40" height="8" fill="none" stroke="black" stroke-width="0.25"/>
+<text x="166.5" y="278.7" font-family="sans-serif" font-size="2.3">Rewizja</text>
+<text x="166.5" y="282.4" font-family="sans-serif" font-style="normal" font-size="3.2" freecad:editable="Rewizja"><tspan>—</tspan></text>
+<rect x="25" y="284" width="90" height="8" fill="none" stroke="black" stroke-width="0.25"/>
+<text x="26.5" y="286.7" font-family="sans-serif" font-size="2.3">Tolerancje ogólne</text>
+<text x="26.5" y="290.4" font-family="sans-serif" font-style="normal" font-size="3.2" freecad:editable="Tolerancje"><tspan>—</tspan></text>
+<rect x="115" y="284" width="90" height="8" fill="none" stroke="black" stroke-width="0.25"/>
+<text x="116.5" y="286.7" font-family="sans-serif" font-size="2.3">Technologia</text>
+<text x="116.5" y="290.4" font-family="sans-serif" font-style="normal" font-size="3.2" freecad:editable="Technologia"><tspan>—</tspan></text>
+</svg>
