@@ -4,9 +4,15 @@
 
 [English](#english) · [Polski](#polski) · [Gallery / Galeria](#gallery--galeria) · [Release status / Stan wydania](#release-status--stan-wydania)
 
-![Technical poster in a copper colour palette](docs/gallery/copper-poster.svg)
+![Technical poster in a copper colour palette](docs/gallery/copper-poster.jpg)
 
 *FreeCAD · Precision 02 — Kaliber · 0.9.0 development preview · Offline · PL / EN*
+
+## Project philosophy / Filozofia projektu
+
+I develop TechDraw Studio for myself and the FreeCAD community. It is my hobby, not a business. Feel free to use, modify, improve or commercialize it under the MIT license. If someone builds something better or succeeds in business thanks to this work, I am happy for them. Free is a fair price.
+
+Tworzę TechDraw Studio dla siebie i dla społeczności FreeCAD. To moje hobby, nie działalność zarobkowa. Możesz korzystać z programu, rozwijać go i wykorzystywać komercyjnie na warunkach licencji MIT. Jeżeli ktoś dzięki tej pracy stworzy coś lepszego albo odniesie sukces w biznesie, cieszę się jego sukcesem. Za darmo to uczciwa cena.
 
 ## English
 
@@ -58,27 +64,41 @@ Po udostępnieniu zatwierdzonego pakietu ZIP zamknij FreeCAD, rozpakuj archiwum 
 
 ## Gallery / Galeria
 
+### Leonardo da Vinci — a drawing from the notebook / szkic z notatnika
+
+![Leonardo-style knob illustration](docs/gallery/leonardo-knob.jpg)
+
+*Earlier development screenshot, detail of the main illustration / wcześniejszy zrzut z prac rozwojowych, fragment głównej ilustracji.*
+
 ### Technical poster / Plakat techniczny
 
-![Copper-coloured knob poster with orthographic views](docs/gallery/copper-poster.svg)
+![Copper-coloured knob poster with orthographic views](docs/gallery/copper-poster.jpg)
 
-*Earlier exported SVG, copper palette / wcześniejsza plansza SVG, paleta miedzi. Development example, not a verified manufacturing drawing / przykład rozwojowy, nie zatwierdzony rysunek wykonawczy.*
+*Earlier exported SVG, copper palette / wcześniejsza plansza SVG, paleta miedzi.*
 
 ### Drawing styles / Style rysunku
 
-Leonardo da Vinci · Edison 1880 · Tesla 1888 · Lviv school 1931 / Szkoła lwowska · GOST PL · Technical poster / Plakat techniczny · Modern ISO / Współczesny ISO · Workshop / Warsztatowy.
+The following are the actual style selector thumbnails from the 0.9.0 package, not acceptance-test renders. / Poniżej oryginalne miniatury wyboru stylu z pakietu 0.9.0, a nie wyniki testów odbiorczych.
+
+| Leonardo | Edison 1880 | Tesla 1888 |
+| :---: | :---: | :---: |
+| ![Leonardo](docs/gallery/style-leonardo.png) | ![Edison](docs/gallery/style-edison.png) | ![Tesla](docs/gallery/style-tesla.png) |
+| **Lviv school 1931** | **GOST PL** | **Technical poster** |
+| ![Lviv](docs/gallery/style-lwow1931.png) | ![GOST](docs/gallery/style-gost.png) | ![Poster](docs/gallery/style-plakat.png) |
+| **Modern ISO** | **Workshop** | |
+| ![ISO](docs/gallery/style-iso.png) | ![Workshop](docs/gallery/style-warsztat.png) | |
 
 ## Release status / Stan wydania
 
-**0.9.0 — development preview, not 1.0.** The project’s own code is intended for distribution under the MIT license. The installation package is pending third-party asset review and GUI acceptance. Automated non-CAD tests cover layout, paper, numbering, text rendering and language resources; actual drawing quality must still be reviewed in FreeCAD. Always verify dimensions, threads, tolerances, material and completeness before manufacturing. No certification is claimed.
+**0.9.0 — development preview, not 1.0.** The original code is intended for MIT distribution. Source and installation archive are pending final asset review and GUI acceptance. This repository currently contains documentation and gallery only. Automated non-CAD tests cover layout, paper, numbering, text rendering and language resources; actual drawing quality must still be reviewed in FreeCAD. Always verify dimensions, threads, tolerances, material and completeness before manufacturing. No certification is claimed.
 
-**0.9.0 — wydanie testowe, nie 1.0.** Kod własny projektu przeznaczono do dystrybucji na licencji MIT. Pakiet instalacyjny czeka na weryfikację zasobów zewnętrznych oraz odbiór w FreeCAD. Testy automatyczne bez CAD obejmują m.in. układ, papier, numerację, renderowanie tekstu i zasoby językowe. Przed produkcją konieczna jest kontrola dokumentacji. Nie deklarujemy certyfikacji ani pełnej zgodności normowej.
+**0.9.0 — wydanie testowe, nie 1.0.** Kod własny przeznaczono do dystrybucji na licencji MIT. Pakiet instalacyjny i kod czekają na końcowy przegląd zasobów oraz odbiór w FreeCAD. Repozytorium zawiera obecnie dokumentację i galerię. Testy automatyczne bez CAD obejmują m.in. układ, papier, numerację, renderowanie tekstu i zasoby językowe. Przed produkcją konieczna jest kontrola dokumentacji. Nie deklarujemy certyfikacji ani pełnej zgodności normowej.
 
 ## License / Licencja
 
-The project's own documentation and original software are intended to be available under the [MIT License](LICENSE). Third-party fonts and other assets are not relicensed under MIT; their respective terms apply. See [Third-party notices](THIRD_PARTY.md). The software is not yet included in this repository.
+[MIT](LICENSE) for original project materials released under it. Third-party assets retain their own licenses; see [THIRD_PARTY.md](THIRD_PARTY.md).
 
-Dokumentacja i własny kod projektu są przeznaczone do udostępnienia na [licencji MIT](LICENSE). Zewnętrzne czcionki i pozostałe zasoby zachowują własne warunki licencyjne. Patrz [informacje o zasobach zewnętrznych](THIRD_PARTY.md). Kod programu nie został jeszcze dołączony do repozytorium.
+[MIT](LICENSE) dla własnych materiałów projektu udostępnionych na tych warunkach. Zasoby zewnętrzne zachowują własne licencje; patrz [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## Feedback / Uwagi
 
