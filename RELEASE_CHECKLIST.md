@@ -6,7 +6,8 @@
 - [x] PL/EN website, README, install instructions, 18 actual gallery images.
 - [x] Bundled license notices preserved.
 - [ ] Independent GUI acceptance of this exact repackaged ZIP (no FreeCAD in this environment).
-- [ ] Confirm Pages deployment and direct GitHub release asset.
+- [x] GitHub Release v1.0.0 published, asset SHA-256 verified; 368 source files match the installer.
+- [ ] Confirm GitHub Pages deployment (site source ready; account setting must be enabled).
 - [ ] Forum announcement by author.
 
 The original release history records FreeCAD 26.3.0 Linux GUI checks. Windows and physical print were not independently verified here.

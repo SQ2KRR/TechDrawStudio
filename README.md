@@ -15,9 +15,11 @@ Automatic engineering drawings, historical plates and technical posters for Free
 
 **First public edition 1.0 (1.0.0)** — based on the author-approved internal build 1.0.3.
 
-- [GitHub Releases](https://github.com/SQ2KRR/TechDrawStudio/releases) — official releases when available.
-- [Verified package instructions](docs/DOWNLOAD.md) — reconstruct the complete ZIP from the repository if a release asset has not been published yet.
-- [Website files](docs/index.html) · [Polska wersja](docs/pl.html) — GitHub Pages site sources; activate Pages from `main` / `docs` to use the online gallery and verified ZIP download.
+### [Download TechDraw Studio 1.0.0 ZIP / Pobierz ZIP](https://github.com/SQ2KRR/TechDrawStudio/releases/download/v1.0.0/TechDrawStudio_1.0.0_MOD.zip)
+
+[Release notes and official release](https://github.com/SQ2KRR/TechDrawStudio/releases/tag/v1.0.0) · 4.18 MiB · ready to install.
+- [Verified package instructions](docs/DOWNLOAD.md) — reconstruct the complete ZIP from the repository as an offline verification alternative.
+- [Website files](docs/index.html) · [Polska wersja](docs/pl.html) — GitHub Pages site sources. The public website can be activated in Settings → Pages (`main` / `docs`).
 - SHA-256: `a48d0d9a427e6208d8f646d076fffe767dbcc084a1d5c6aac34a20af9d3ac1dc`.
 
 The [RysunekTechniczny](RysunekTechniczny) source tree matches the complete 1.0.0 installation ZIP. Earlier 0.9.0 source-preview files remain available in Git history.
