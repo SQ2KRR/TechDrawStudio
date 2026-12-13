@@ -1908,7 +1908,8 @@ class Panel(Q.QDockWidget):
                             n=korekta(strona,{o.Name for o in strona.Views if o.Name not in przed})
                             if n and not wewnetrznie: bledy.append(f'{strona.Label}: poprawiono położenie {n} nowych wymiarów.')
                         except Exception as e: bledy.append(f'{strona.Label}: nie ukończono korekty kolizji: {e}')
-                if self.izometria.isChecked() and not wynik.przerwano and not trzy_rzuty:
+                izometria_po_wymiarach = tryb=='auto' and not wewnetrznie and self.styl in ('iso', 'warsztat')
+                if self.izometria.isChecked() and not wynik.przerwano and not trzy_rzuty and not izometria_po_wymiarach:
                     try:
                         from rt_izometria_cad import utworz_izometrie
                         sprawdz_zrodla(obs,analiza)
@@ -1932,6 +1933,21 @@ class Panel(Q.QDockWidget):
                         nowe={o.Name for o in obs[0].Document.Objects if o.Name not in przed}
                         bledy.extend(dopracuj(strony,obs[:len(rozp)],rozp,nowe))
                     except Exception as e: bledy.append('Dopracowanie arkusza: '+str(e))
+                    if izometria_po_wymiarach and self.izometria.isChecked() and not trzy_rzuty:
+                        try:
+                            from rt_izometria_cad import utworz_izometrie
+                            sprawdz_zrodla(obs,analiza)
+                            front=next(g.Anchor for g in strony[0].Views if g.TypeId=='TechDraw::DrawProjGroup')
+                            bledy.append(utworz_izometrie(front).Label)
+                        except Exception as e:
+                            bledy.append('Izometria nieutworzona: '+str(e))
+                    if self.styl in ('iso', 'warsztat'):
+                        from rt_dopasowanie_ramki_cad import wycentruj_kompozycje
+                        for page in strony:
+                            try:
+                                wycentruj_kompozycje(page)
+                            except (ValueError, RuntimeError) as e:
+                                bledy.append(f'{page.Label}: nie potwierdzono korekty układu ({e}).')
                     wynik = kontrola_po_dopracowaniu(strony, wynik, zwarte=self.styl in ('iso', 'warsztat'))
                 from rt_odbitka_epoki import PROFILY
                 if pn:

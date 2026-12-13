@@ -125,11 +125,8 @@ def uklad_zwarty(szer, wys, gleb, lewy, gora, przekroj, format_arkusza,
         ox=odstep_min+min(28,max(0,luz_x)*0.45) if kol else 0
         oy=odstep_min+min(28,max(0,luz_y)*0.45) if rzad else 0
         cw=mw*s+ox; ch=mh*s+oy
-        # Na obszernym współczesnym arkuszu zostaw jeden ciągły pas na
-        # widoki uzupełniające zamiast dwóch zbyt wąskich pasów po bokach.
-        luz=wolna_w-cw
-        zapas_dodatkowy=max(dx,dz)+16.
-        przesuniecie=0. if styl in ('iso','warsztat') and kol and luz>=zapas_dodatkowy and luz/2<zapas_dodatkowy else luz/2
+        # Wolna przestrzeń po obu stronach pozwala utrzymać zwarty blok.
+        przesuniecie=(wolna_w-cw)/2
         x=l+rezerwa+przesuniecie+dx/2
         y=c-t-rezerwa-(wolna_h-ch)/2-dy/2
         sx=x+dx/2+ox+prawa*s/2
@@ -141,6 +138,8 @@ def uklad_zwarty(szer, wys, gleb, lewy, gora, przekroj, format_arkusza,
              wypelnienie=(cw*ch)/(wolna_w*wolna_h), limit=limit))
     if not kandydaci:
         raise ValueError('Rysunek nie mieści się przy wybranej skali i rezerwie. Zmień skalę, format lub odstępy.')
+    if skala is not None:
+        return kandydaci[0]
     if preferuj_mniejszy:
         naturalne=[k for k in kandydaci if k['skala']>=1]
         if naturalne: return naturalne[0]
@@ -182,6 +181,11 @@ def _para_przekroju(w,h,d,przekroj,formaty,styl,pion,skala,wypelnij,rezerwa,odst
                 wypelnienie=cw*ch/(aw*ah),limit=limit,w_rzucie=poziomo==w_rzucie))
     if not kand: raise ValueError('Rzut i przekrój nie mieszczą się przy wybranej skali i rezerwie.')
     ocena=lambda k:(k['skala'],k['w_rzucie'],k['limit'])
+    if skala is not None:
+        # Przy stałej podziałce bierzemy najmniejszy arkusz, na którym
+        # mieszczą się wyrównane widoki. Dopiero potem dopuszczamy inny układ.
+        wyrownane = [k for k in kand if k['w_rzucie']]
+        return (wyrownane or kand)[0]
     if preferuj_mniejszy:
         for f in formaty:
             pas=[k for k in kand if k['format']==f and k['skala']>=1]

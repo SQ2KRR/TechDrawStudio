@@ -1,5 +1,11 @@
 # Download / Pobieranie
 
+## TechDraw Studio 1.0.10 · preview / wersja testowa
+
+[Download ZIP / Pobierz ZIP](https://github.com/SQ2KRR/TechDrawStudio/raw/refs/heads/main/docs/downloads/TechDrawStudio_1.0.10_MOD.zip) · [Release notes / Opis zmian](../RELEASE_NOTES_1.0.10.md)
+
+SHA-256 · `b1c4c749fbce0645959c4d1d3f7dd6f47ea178acf4a46123816b6e052e670f78`
+
 ## TechDraw Studio 1.0.0
 
 **[Direct ZIP download / Bezpośrednie pobieranie ZIP](https://github.com/SQ2KRR/TechDrawStudio/releases/download/v1.0.0/TechDrawStudio_1.0.0_MOD.zip)**

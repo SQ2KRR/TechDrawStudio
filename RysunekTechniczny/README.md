@@ -1,4 +1,4 @@
-# TechDraw Studio 1.0.8
+# TechDraw Studio 1.0.10
 
 **Wydanie · SQ2KRR · FreeCAD · PL / EN**
 
@@ -15,7 +15,7 @@ Wymagany jest FreeCAD z TechDraw (sprawdzono 26.3.0), z dołączonym Pythonem i 
    ```
 
 2. Zamknij FreeCAD. Przenieś poprzednią wersję dodatku **poza** katalog `Mod` (samo przemianowanie wewnątrz `Mod` zostawia drugą kopię programu).
-3. Rozpakuj **TechDrawStudio_1.0.8_MOD.zip** do `Mod`. Musi istnieć plik `Mod/RysunekTechniczny/InitGui.py`.
+3. Rozpakuj **TechDrawStudio_1.0.10_MOD.zip** do `Mod`. Musi istnieć plik `Mod/RysunekTechniczny/InitGui.py`.
 4. Uruchom FreeCAD i wybierz środowisko **TechDraw Studio**. Panel otworzysz też z menu **Rysunek techniczny → Panel TechDraw Studio**.
 
 ## Pierwszy rysunek
@@ -58,9 +58,9 @@ Analiza działa na ścianach bryły (B-Rep), a nie na krawędziach rzutu, więc 
 
 ## English quick start
 
-**TechDraw Studio 1.0.8** creates editable TechDraw sheets from 3D models in FreeCAD: views, sections, isometric views, dimensions and B-Rep feature recognition (holes, threads from PartDesign::Hole, knurling from Surface Studio metadata, splines, hole patterns) with leader callouts. It also renders Leonardo, Tesla and Edison style plates and a poster. It works offline.
+**TechDraw Studio 1.0.10** creates editable TechDraw sheets from 3D models in FreeCAD: views, sections, isometric views, dimensions and B-Rep feature recognition (holes, threads from PartDesign::Hole, knurling from Surface Studio metadata, splines, hole patterns) with leader callouts. It also renders Leonardo, Tesla and Edison style plates and a poster. It works offline.
 
-1. Close FreeCAD, move any previous copy outside `Mod`, extract **TechDrawStudio_1.0.8_MOD.zip** so that `Mod/RysunekTechniczny/InitGui.py` exists.
+1. Close FreeCAD, move any previous copy outside `Mod`, extract **TechDrawStudio_1.0.10_MOD.zip** so that `Mod/RysunekTechniczny/InitGui.py` exists.
 2. Start FreeCAD, choose **TechDraw Studio**, select the finished solid or Body.
 3. Pick a style, fill **Essential settings**, press the main button. Everything else is under **More settings** and **Advanced**.
 4. Read the operation details and check the drawing before manufacturing.

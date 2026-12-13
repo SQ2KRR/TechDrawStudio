@@ -114,11 +114,11 @@ def zastosuj_decyzje(pl,p0,d):
     if d.trzy_rzuty:
         p.update(lewy=True, gora=True, wypelnij=p['skala'] is None)
     indeks_ciecia = d.indeks_ciecia
-    if (indeks_ciecia is None and d.trzy_rzuty and p0['przekroj']
-            and p0['procent'] == 50 and pl.get('kanal_osiowy') and pl['ciecia']):
-        # Domyślne 50% traktujemy jako cięcie osiowe, jeśli znaleziono kanał.
-        # Ręcznie przesunięte cięcie i polecenie „Bez przekroju” są rozstrzygające.
-        indeks_ciecia = 0
+    if indeks_ciecia is None and d.trzy_rzuty and p0['przekroj'] and p0['procent'] == 50:
+        # Domyślne położenie może przejść przez oś otworu. Zachowujemy
+        # wybrany kierunek cięcia, chyba że rozpoznano dominujący kanał.
+        indeks_ciecia = next((i for i, c in enumerate(pl['ciecia'])
+                             if pl.get('kanal_osiowy') or c.rodzaj == p0['przekroj']), None)
     if indeks_ciecia is None:
         p.update(przekroj=p0['przekroj'],procent=p0['procent'])
         pierwsze=next((c for c in pl['ciecia'] if c.rodzaj==p['przekroj'] and abs(c.procent-p['procent'])<=1e-10),None)

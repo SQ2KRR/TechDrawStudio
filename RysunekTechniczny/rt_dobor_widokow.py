@@ -187,7 +187,11 @@ def planuj(cechy,zs,rozmiary,ustawienia,pojedyncza=False):
             # przez oś otworu, preferuj czoło z dodatkowym nacięciem.
             rowki = sum(skalarny(k,x) < -1+1e-7 for k in naciecia) if kanal else 0
             niezastapione = len(czolo-pok) if kanal and naciecia else 0
-            kand.append(((boczne_osie_w_cieciu(kanal,n,x,cechy) if kanal is not None else 0,len(pok) if kanal is not None else 0,len(pok & osiowe),niezastapione,rowki,len(czolo),len(pok & wazne),len(pok),stopnie,strona_bocznego_kanalu(kanal,n,cechy) if kanal is not None else 0,u['skala'],len(glowny),u.get('wypelnienie',0.),round(ekspozycja_plaszczyzn(n,cechy),10),-i),wynik))
+            # Przy równym pokryciu cech większe wypełnienie arkusza nie
+            # uzasadnia obrócenia płyty względem jej obrysu.
+            obwiednia_plyty = -round(roz[0] * roz[1], 6) if wyciagniecie else 0
+            szerokosc_plyty = round(roz[0], 6) if wyciagniecie else 0
+            kand.append(((boczne_osie_w_cieciu(kanal,n,x,cechy) if kanal is not None else 0,len(pok) if kanal is not None else 0,len(pok & osiowe),niezastapione,rowki,len(czolo),len(pok & wazne),len(pok),stopnie,strona_bocznego_kanalu(kanal,n,cechy) if kanal is not None else 0,obwiednia_plyty,szerokosc_plyty,u['skala'],len(glowny),u.get('wypelnienie',0.),round(ekspozycja_plaszczyzn(n,cechy),10),-i),wynik))
         except (ValueError,RuntimeError) as e: bledy.append(str(e))
     if not kand: raise ValueError('Nie znaleziono układu: '+('; '.join(dict.fromkeys(bledy)) or 'brak kandydatów'))
     return max(kand,key=lambda q:q[0])[1]

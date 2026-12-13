@@ -207,19 +207,24 @@ def odnosnik(page, v, kotwica, tekst, cel_arkusza, rodzaj, grot='Filled arrow'):
     s = float(v.getScale())
     srodek = na_arkusz(v, (0., 0.))
     b = doc.addObject('TechDraw::DrawViewBalloon', 'ObjasnienieRT')
-    b.Label = {'gwint': 'Gwint ', 'moletowanie': 'Moletowanie ', 'faza': 'Faza '}.get(rodzaj, '') + tekst
-    b.SourceView = v
-    b.Text = tekst
-    b.BubbleShape = 'Line'
-    b.EndType = grot
-    b.OriginX, b.OriginY = kotwica
-    b.X = (cel_arkusza[0] - srodek[0]) / s
-    b.Y = (cel_arkusza[1] - srodek[1]) / s
-    for nazwa, typ, wartosc in (('RTObjasnienie', 'String', rodzaj), ('RTTekst', 'String', tekst)):
-        b.addProperty('App::Property' + typ, nazwa, GRUPA)
-        setattr(b, nazwa, wartosc)
-        b.setEditorMode(nazwa, 1)
-    page.addView(b)
+    from rt_zgodnosc import ustaw_enum
+    try:
+        b.Label = {'gwint': 'Gwint ', 'moletowanie': 'Moletowanie ', 'faza': 'Faza '}.get(rodzaj, '') + tekst
+        b.SourceView = v
+        b.Text = tekst
+        b.BubbleShape = 'Line'
+        ustaw_enum(b, 'EndType', grot)
+        b.OriginX, b.OriginY = kotwica
+        b.X = (cel_arkusza[0] - srodek[0]) / s
+        b.Y = (cel_arkusza[1] - srodek[1]) / s
+        for nazwa, typ, wartosc in (('RTObjasnienie', 'String', rodzaj), ('RTTekst', 'String', tekst)):
+            b.addProperty('App::Property' + typ, nazwa, GRUPA)
+            setattr(b, nazwa, wartosc)
+            b.setEditorMode(nazwa, 1)
+        page.addView(b)
+    except Exception:
+        doc.removeObject(b.Name)
+        raise
     return b
 
 
@@ -645,11 +650,11 @@ def objasnij_faze(page, cecha, gr, zajete, widoki, nowe=None):
         m = miejsce(na_arkusz(v, k), tekst, gr, wolne)
         if m is None:
             continue
+        odnosnik(page, v, k, tekst, m[0], 'faza')
         for d in wymiary:
             page.removeView(d)
             d.Document.removeObject(d.Name)
         zajete[:] = wolne
-        odnosnik(page, v, k, tekst, m[0], 'faza')
         zajete.append(obwiednia_tekstu(m[0], tekst, m[1]))
         zamiast = f' zamiast {len(wymiary)} wymiarów nóg' if wymiary else ''
         return [f'{v.Label}: odnośnik fazy {tekst}{zamiast}.']

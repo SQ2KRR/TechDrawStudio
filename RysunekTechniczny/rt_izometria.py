@@ -14,13 +14,25 @@ def osie_izometrii(n,x):
     return ni,xi
 
 
-def planuj_izometrie(rozmiary,skala_glowna,granice,przeszkody,zapas=8.):
+def planuj_izometrie(rozmiary,skala_glowna,granice,przeszkody,zapas=8., *, glowny=None):
     w,h=rozmiary[:2]
-    # Nie zmniejszamy rzutów wykonawczych tylko dla widoku pomocniczego.
-    # Podziałki zalecane, nie mniejsze niż 1:5 lub skala główna dla wielkich części.
-    for s in sorted({skala_glowna,*(q for q in SKALE if min(.2,skala_glowna)<=q<=skala_glowna)},reverse=True):
-        xy=miejsce(granice,przeszkody,w*s+2*zapas,h*s+2*zapas,(granice[1],granice[3]))
-        if xy is not None: return s,xy,obrys(xy,w*s+2*zapas,h*s+2*zapas)
+    # Izometria ma pozostać dodatkiem do rzutu z wymiarami.
+    # Limit dotyczy rozmiaru obrysu na papierze, a nie samej podziałki.
+    limit = skala_glowna
+    if glowny is not None:
+        bok = max(glowny[1]-glowny[0], glowny[3]-glowny[2])
+        limit = min(limit, 1.05 * bok / max(w, h))
+    skale = {q for q in SKALE if min(.2, limit) <= q <= limit}
+    if not skale or limit == skala_glowna:
+        skale.add(limit)
+    for s in sorted(skale, reverse=True):
+        szer, wys = w*s+2*zapas, h*s+2*zapas
+        if glowny is None:
+            preferowany = (granice[1],granice[3])
+        else:
+            preferowany = (glowny[1] + szer/2 + zapas, (glowny[2]+glowny[3])/2)
+        xy=miejsce(granice,przeszkody,szer,wys,preferowany)
+        if xy is not None: return s,xy,obrys(xy,szer,wys)
     return None
 
 

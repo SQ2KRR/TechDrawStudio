@@ -81,3 +81,48 @@ def dosun_arkusze(strony):
         if opis:
             uwagi.append(opis)
     return uwagi
+
+
+def wycentruj_kompozycje(page):
+    """Przesuń zestaw nowych rzutów razem z wymiarami i przekrojami."""
+    from math import dist
+    from rt_audyt_ukladu import obwiednia_wymiaru
+    from rt_audyt_ukladu_cad import odczytaj
+    from rt_dodatkowe_cad import na_arkusz, otworz
+    from rt_dodatkowe_widoki import miejsce, powieksz
+    from rt_skala_zlozona_cad import granice
+    from rt_warsztat import widoki_strony
+
+    # Samodzielnych notatek użytkownika nie przesuwamy względem rzutów.
+    if any(o.TypeId == 'TechDraw::DrawViewAnnotation' for o in page.Views):
+        return False
+    ramka, podpisy, widoki, wymiary = odczytaj(page)
+    _, tabliczka = granice(page)
+    tresc = [*widoki.values(), *(obwiednia_wymiaru(w) for w in wymiary),
+             *podpisy[len(tabliczka):]]
+    a, b, c, d = _suma(tresc)
+    srodek = ((a+b)/2, (c+d)/2)
+    cel = ((ramka[0]+ramka[1])/2, (max(t[3] for t in tabliczka)+ramka[3])/2)
+    xy = miejsce(ramka, [powieksz(t, MARGINES_MM) for t in tabliczka],
+                 b-a+2*MARGINES_MM, d-c+2*MARGINES_MM, cel)
+    if xy is None or dist(xy, srodek) < .5:
+        return False
+    dx, dy = xy[0]-srodek[0], xy[1]-srodek[1]
+    rzuty = widoki_strony(page)
+    przed = {v.Name: na_arkusz(v, (0, 0)) for v in rzuty}
+    doc = page.Document
+    doc.openTransaction('Wycentruj rzuty na arkuszu')
+    try:
+        for o in page.Views:
+            if o.TypeId == 'TechDraw::DrawProjGroup' or (o.Name in przed and o.TypeId != 'TechDraw::DrawProjGroupItem'):
+                o.X = float(o.X) + dx
+                o.Y = float(o.Y) + dy
+        doc.recompute()
+        otworz(page)
+        if any(dist(na_arkusz(v, (0, 0)), (przed[v.Name][0]+dx, przed[v.Name][1]+dy)) > .05 for v in rzuty):
+            raise ValueError('Scena TechDraw nie potwierdziła położeń po przesunięciu.')
+        doc.commitTransaction()
+    except Exception:
+        doc.abortTransaction()
+        raise
+    return True

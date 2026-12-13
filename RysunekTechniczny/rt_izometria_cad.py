@@ -40,7 +40,8 @@ def utworz_izometrie(front):
         n,x=osie_izometrii(tuple(front.Direction),tuple(front.XDirection))
     nv,xv=App.Vector(*n),App.Vector(*x)
     roz,_=obwiednia_rzutu([ksztalt_globalny(o) for o in obs],nv,xv)
-    plan=planuj_izometrie(roz,float(front.getScale()),granice,przeszkody)
+    plan=planuj_izometrie(roz,float(front.getScale()),granice,przeszkody,
+                           glowny=obwiednia_z_geometrii(front))
     if plan is None: raise ValueError('Brak miejsca na czytelną izometrię. Zwiększ format lub zmień układ.')
     s,xy,_=plan; xy=na_arkusz(front,xy)
     doc.openTransaction('Widok izometryczny')

@@ -37,7 +37,9 @@ def obszar(v):
     """
     page=arkusz_widoku(v)
     if page is None or abs(float(v.Rotation))>1e-8: raise ValueError('Wymagany nieobrócony rzut na arkuszu.')
-    if any(not (o.TypeId=='TechDraw::DrawViewAnnotation' and getattr(o,'RTGwintDane','')) and not any(o.isDerivedFrom(t) for t in ('TechDraw::DrawProjGroup','TechDraw::DrawViewPart','TechDraw::DrawViewDimension')) for o in page.Views):
+    odnosniki = [o for o in page.Views if o.TypeId == 'TechDraw::DrawViewBalloon'
+                 and o.SourceView is not None and getattr(o,'RTObjasnienie','')]
+    if any(o not in odnosniki and not (o.TypeId=='TechDraw::DrawViewAnnotation' and getattr(o,'RTGwintDane','')) and not any(o.isDerivedFrom(t) for t in ('TechDraw::DrawProjGroup','TechDraw::DrawViewPart','TechDraw::DrawViewDimension')) for o in page.Views):
         raise ValueError('Arkusz zawiera elementy o nieznanej obwiedni. Użyj rozmieszczenia ręcznego.')
     for o in widoki_strony(page):
         if any(k in o.State for k in ('Touched','Invalid','Error')): raise ValueError('Przelicz wszystkie widoki przed rozmieszczeniem.')
@@ -45,6 +47,12 @@ def obszar(v):
     if g is None or b is None: raise ValueError('Nie potwierdzono granic arkusza lub rzutu.')
     zajete=[q for _,q in przeszkody]+[b]
     zajete.extend(obszar_napisu(opis_istniejacego(o),(float(o.X),float(o.Y))) for o in wymiary_widoku(v))
+    if odnosniki:
+        from rt_objasnienia_cad import obwiednia_balonu
+        x,y = na_arkusz(v,(0.,0.))
+        for o in odnosniki:
+            a,b,c,d = obwiednia_balonu(o)
+            zajete.append((a-x,b-x,c-y,d-y))
     # Zapas obejmuje etykiety, groty i przybliżony zasięg oznaczeń. Nie jest
     # dowodem braku kolizji wszystkich linii wymiarowych.
     return g,[powieksz(q,8.) for q in zajete]

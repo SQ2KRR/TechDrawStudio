@@ -1,5 +1,13 @@
 # Historia zmian
 
+## 1.0.10 · wersja testowa
+
+Wyśrodkowanie zwymiarowanych rzutów i przekrojów, rozmieszczenie izometrii i dobór formatu przy ręcznej podziałce. Wersja obejmuje też poprawki orientacji płyt, cięć przez otwory i odnośników faz z 1.0.9. [Opis zmian i testów](RELEASE_NOTES_1.0.10.md).
+
+## 1.0.8 · wersja testowa
+
+Układ trzech rzutów, eksport PNG i usprawnienia wymiarowania. [Opis zmian](RELEASE_NOTES_1.0.8.md).
+
 ## 1.0.0 · pierwsze publiczne wydanie
 
 Wydanie publiczne 1.0 (wersja techniczna 1.0.0) powstało z zatwierdzonego pakietu wewnętrznego 1.0.3. Zachowano wszystkie funkcje, silnik geometryczny, zasoby i ustawienia. Poniżej oryginalna historia etapów wewnętrznych. Numeracja etapów nie oznacza wcześniejszych wydań publicznych.

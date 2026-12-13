@@ -1,5 +1,17 @@
 # Historia zmian
 
+## 1.0.10 · Wersja testowa
+
+- Rzuty i przekroje tworzą zwarty, wyśrodkowany zespół. Po wymiarowaniu generator może przesunąć cały zestaw nad tabliczką z zachowaniem wzajemnego wyrównania.
+- Współczesny generator automatyczny planuje izometrię po wymiarach i odnośnikach. Widok poglądowy zajmuje miejsce przy rzucie głównym i jest ograniczony rozmiarem jego obrysu.
+- Przy ręcznej podziałce automatyczny dobór formatu preferuje najmniejszy mieszczący wyrównane widoki arkusz.
+
+## 1.0.9 · Wersja testowa
+
+- Dla płyt o takim samym pokryciu otworów i przekrojów planer preferuje mniejszą obwiednię rzutu, a przy remisie szerszy układ. Na modelu „holebox” eliminuje to obrót rzutu o 45° i umożliwia użycie wymiarów ze szkicu.
+- W układzie trzech rzutów domyślne położenie przekroju pozwala użyć rozpoznanego cięcia przez oś otworu w wybranym kierunku.
+- Odnośniki wybierają grot z dostępnych wartości FreeCAD. Poprawny odnośnik fazy powstaje przed usunięciem zastępowanych wymiarów.
+
 ## 1.0.8 · Wersja testowa
 
 - Pusty rzut nie blokuje pomiarów na gotowych widokach. Raport wskazuje pominięty rzut, a jego obwiednia służy wyłącznie do zarezerwowania miejsca.

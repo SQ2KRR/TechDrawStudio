@@ -1,4 +1,4 @@
-TechDraw Studio 1.0.8  |  SQ2KRR  |  Wydanie / Release
+TechDraw Studio 1.0.10  |  SQ2KRR  |  Wydanie / Release
 
 PL   Zamknij FreeCAD. Przenieś poprzednią wersję poza Mod. Wypakuj folder
      RysunekTechniczny do Mod. Sprawdź Mod/RysunekTechniczny/InitGui.py.
