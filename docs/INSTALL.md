@@ -1,6 +1,10 @@
-# TechDraw Studio 1.0.0
+# TechDraw Studio — instalacja i instrukcja / Installation and guide
 
-**Wydanie · SQ2KRR · FreeCAD · PL / EN**
+**Najnowsza wersja testowa: 1.0.10 · SQ2KRR · FreeCAD · PL / EN**
+
+[**Pobierz 1.0.10 ZIP / Download 1.0.10 ZIP**](https://github.com/SQ2KRR/TechDrawStudio/raw/refs/heads/main/docs/downloads/TechDrawStudio_1.0.10_MOD.zip) · [Opis zmian / Release notes](../RELEASE_NOTES_1.0.10.md) · [Wszystkie wydania / All versions](DOWNLOAD.md)
+
+Wybierz jeden kompletny pakiet. Starsza wersja 1.0.0 jest nadal dostępna w archiwum. / Choose one complete package. The first public release 1.0.0 remains available in the archive.
 
 Z modelu 3D do edytowalnego arkusza TechDraw. Dodatek dobiera i rozmieszcza rzuty, proponuje przekroje, tworzy izometrię, dodaje wymiary i rozpoznaje cechy bryły: otwory, gwinty, moletowanie, wielowypusty, wybrania, fazy i wzory otworów. Gwint i moletowanie dostają na arkuszu linie odniesienia z oznaczeniem (np. „M3 – 6H”, „Moletowanie RGE 1,0 DIN 82”). Obok arkuszy wykonawczych powstają plansze w stylu Leonarda, Tesli i Edisona oraz plakat. Wszystko działa lokalnie.
 
@@ -10,7 +14,7 @@ Wymagany jest FreeCAD z TechDraw oraz dołączonymi Pythonem i PySide. Wszystkie
 
 1. W systemie Windows z FreeCAD 26.3 otwórz w Eksploratorze plików `%APPDATA%\FreeCAD\v26-3\Mod`. Jeśli katalog `Mod` nie istnieje, utwórz go. W innej wersji FreeCAD użyj katalogu `Mod` aktywnego profilu. Jego ścieżkę można sprawdzić w konsoli Pythona FreeCAD poleceniem `import os, FreeCAD as App; print(os.path.join(App.getUserAppDataDir(), "Mod"))`.
 2. Zamknij FreeCAD. Przenieś poprzednią wersję dodatku **poza** katalog `Mod` (samo przemianowanie wewnątrz `Mod` zostawia drugą kopię programu).
-3. Rozpakuj **TechDrawStudio_1.0.0_MOD.zip** do `Mod`. Musi istnieć plik `Mod/RysunekTechniczny/InitGui.py`.
+3. Rozpakuj **ZIP wybranego wydania / the selected release ZIP** do `Mod`. Musi istnieć plik `Mod/RysunekTechniczny/InitGui.py`.
 4. Uruchom FreeCAD i wybierz środowisko **TechDraw Studio**. Panel otworzysz też z menu **Rysunek techniczny → Panel TechDraw Studio**.
 
 ## Pierwszy rysunek
@@ -73,9 +77,9 @@ Ustawienia pisma są pamiętane osobno dla każdego stylu w profilu FreeCAD. Wyb
 
 ## English quick start
 
-**TechDraw Studio 1.0.0** creates editable TechDraw sheets from 3D models in FreeCAD: views, sections, isometric views, dimensions and B-Rep feature recognition (holes, threads from PartDesign::Hole, knurling from Surface Studio metadata, splines, hole patterns) with leader callouts. It also renders Leonardo, Tesla and Edison style plates and a poster. It works offline.
+**TechDraw Studio** creates editable TechDraw sheets from 3D models in FreeCAD: views, sections, isometric views, dimensions and B-Rep feature recognition (holes, threads from PartDesign::Hole, knurling from Surface Studio metadata, splines, hole patterns) with leader callouts. It also renders Leonardo, Tesla and Edison style plates and a poster. It works offline.
 
-1. Close FreeCAD, move any previous copy outside `Mod`, extract **TechDrawStudio_1.0.0_MOD.zip** so that `Mod/RysunekTechniczny/InitGui.py` exists.
+1. Close FreeCAD, move any previous copy outside `Mod`, extract **ZIP wybranego wydania / the selected release ZIP** so that `Mod/RysunekTechniczny/InitGui.py` exists.
 2. Start FreeCAD, choose **TechDraw Studio**, select the finished solid or Body.
 3. Pick a style, fill **Essential settings**, press the main button. Everything else is under **More settings** and **Advanced**.
 4. Read the operation details and check the drawing before manufacturing.

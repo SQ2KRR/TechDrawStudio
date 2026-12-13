@@ -1,30 +1,95 @@
-<p align="center"><img src="docs/assets/banner.jpg" alt="TechDraw Studio 1.0 — promotional artwork" width="100%"></p>
+# TechDraw Studio
 
-# TechDraw Studio 1.0
+**From a 3D model to an engineering drawing. / Od modelu 3D do rysunku technicznego.**
 
-**From a 3D model to a workshop drawing.**  
-Automatic engineering drawings, historical plates and technical posters for FreeCAD.
+An independent FreeCAD add-on for editable workshop drawings, historical illustration and technical posters.
 
-[English](#english) · [Polski](#polski) · [Gallery](#gallery--galeria) · [Downloads](#download--pobieranie) · [Installation](#installation--instalacja) · [Issues](https://github.com/SQ2KRR/TechDrawStudio/issues)
+Niezależny dodatek do FreeCAD: edytowalne arkusze warsztatowe, plansze historyczne i plakaty techniczne.
 
-**MIT · offline · PL / EN · 8 drawing styles**
+**MIT · Offline · PL / EN · 8 styles / 8 stylów · SVG / PDF / PNG 300 dpi**
 
-> *The title banner is promotional artwork. The gallery below contains real application exports.*
+[Download / Pobierz](#download--pobieranie) · [Install / Instalacja](#installation--instalacja) · [English](#english) · [Polski](#polski) · [Gallery / Galeria](#gallery--galeria) · [Help / Pomoc](#help--pomoc)
 
 ## Download / Pobieranie
 
-**TechDraw Studio 1.0.10 preview** · [Download ZIP / Pobierz ZIP](https://github.com/SQ2KRR/TechDrawStudio/raw/refs/heads/main/docs/downloads/TechDrawStudio_1.0.10_MOD.zip) · [Changes and installation / Zmiany i instalacja](RELEASE_NOTES_1.0.10.md)
+### Latest version / Najnowsza wersja — 1.0.10
 
-**First public edition 1.0 (1.0.0)** — based on the author-approved internal build 1.0.3.
+## [Download TechDraw Studio 1.0.10 ZIP / Pobierz ZIP](https://github.com/SQ2KRR/TechDrawStudio/raw/refs/heads/main/docs/downloads/TechDrawStudio_1.0.10_MOD.zip)
 
-### [Download TechDraw Studio 1.0.0 ZIP / Pobierz ZIP](https://github.com/SQ2KRR/TechDrawStudio/releases/download/v1.0.0/TechDrawStudio_1.0.0_MOD.zip)
+**Preview / Wersja testowa** · 4.20 MiB · Full Mod folder / Kompletny folder do Mod
 
-[Release notes and official release](https://github.com/SQ2KRR/TechDrawStudio/releases/tag/v1.0.0) · 4.18 MiB · ready to install.
-- [Verified package instructions](docs/DOWNLOAD.md) — reconstruct the complete ZIP from the repository as an offline verification alternative.
-- [Website files](docs/index.html) · [Polska wersja](docs/pl.html) — GitHub Pages site sources. The public website can be activated in Settings → Pages (`main` / `docs`).
-- SHA-256: `a48d0d9a427e6208d8f646d076fffe767dbcc084a1d5c6aac34a20af9d3ac1dc`.
+No installer or incremental updates. / Bez instalatora i nakładek aktualizacyjnych.
 
-The [RysunekTechniczny](RysunekTechniczny) source tree matches the 1.0.10 preview package. Earlier 0.9.0 source-preview files remain available in Git history.
+[What's new / Co nowego](RELEASE_NOTES_1.0.10.md) · [Installation guide / Instrukcja](docs/INSTALL.md) · [All versions / Wszystkie wydania](docs/DOWNLOAD.md)
+
+#### What changed in 1.0.10 / Co poprawiono w 1.0.10
+
+- Better centring of dimensioned views and sections. / Lepsze wyśrodkowanie zwymiarowanych rzutów i przekrojów.
+- Automatic isometric placement and improved use of the sheet. / Automatyczne rozmieszczanie izometrii i lepsze wykorzystanie arkusza.
+- **Fill / Wypełnij** scale option to fit the selected paper format.
+- Improved plate orientation, hole-centre sections and chamfer callouts. / Usprawniony dobór orientacji płyt, przekroje przez osie otworów i opisy faz.
+
+Tested on selected models in FreeCAD 1.0 on Linux. A reported Windows issue involving a fully modelled threaded flange remains open. / Sprawdzono na wybranych modelach w FreeCAD 1.0 pod Linuksem. Zgłoszenie dotyczące flanszy z modelowanym gwintem w Windows pozostaje otwarte.
+
+<details>
+<summary>Previous public release 1.0.0 / Poprzednie wydanie publiczne 1.0.0</summary>
+
+[Download 1.0.0 ZIP / Pobierz 1.0.0 ZIP](https://github.com/SQ2KRR/TechDrawStudio/releases/download/v1.0.0/TechDrawStudio_1.0.0_MOD.zip) · 4.18 MiB
+
+[Official release / Oficjalne wydanie](https://github.com/SQ2KRR/TechDrawStudio/releases/tag/v1.0.0) · [Offline package verification / Weryfikacja offline](docs/DOWNLOAD.md)
+
+First public edition, based on the author-approved internal build 1.0.3. / Pierwsze wydanie publiczne, oparte na zaakceptowanej wersji wewnętrznej 1.0.3.
+
+</details>
+
+<details>
+<summary>Checksums and source code / Sumy kontrolne i kod źródłowy</summary>
+
+- 1.0.10 SHA-256: `b1c4c749fbce0645959c4d1d3f7dd6f47ea178acf4a46123816b6e052e670f78`
+- 1.0.0 SHA-256: `a48d0d9a427e6208d8f646d076fffe767dbcc084a1d5c6aac34a20af9d3ac1dc`
+
+The [RysunekTechniczny](RysunekTechniczny) source tree matches the 1.0.10 preview package. Earlier releases remain in Git history.
+
+</details>
+
+<p align="center"><img src="docs/assets/banner.jpg" alt="TechDraw Studio — promotional engineering illustration" width="100%"></p>
+
+*Promotional artwork; real application exports are in the gallery. / Grafika promocyjna; rzeczywiste eksporty programu znajdują się w galerii.*
+
+## Start here / Od czego zacząć
+
+| I want to… / Chcę… | Go to / Przejdź do |
+| --- | --- |
+| Install the add-on / Zainstalować dodatek | [Installation / Instalacja](#installation--instalacja) |
+| Create my first drawing / Utworzyć pierwszy rysunek | [User guide / Instrukcja](docs/INSTALL.md) |
+| Explore the eight styles / Poznać osiem stylów | [Gallery / Galeria](#gallery--galeria) |
+| See the latest changes / Sprawdzić nowości | [1.0.10](RELEASE_NOTES_1.0.10.md) · [History / Historia](CHANGELOG.md) |
+| Report a problem / Zgłosić problem | [Issues](https://github.com/SQ2KRR/TechDrawStudio/issues) |
+| Develop the add-on / Rozwijać dodatek | [Source code / Kod](RysunekTechniczny) · [Contributing](CONTRIBUTING.md) |
+
+## Installation / Instalacja
+
+1. Close FreeCAD. Move any previous copy of the add-on **outside** the `Mod` directory.
+2. Extract the `RysunekTechniczny` folder from the selected release into the active profile's `Mod` directory.
+3. Ensure `Mod/RysunekTechniczny/InitGui.py` exists. Start FreeCAD and select **TechDraw Studio**.
+4. Open a model, select a solid or Body, choose a style and generate the drawing. Review the report.
+
+Find the active `Mod` directory in the FreeCAD Python console:
+
+```python
+import os, FreeCAD as App
+print(os.path.join(App.getUserAppDataDir(), "Mod"))
+```
+
+[Detailed installation and troubleshooting / Instalacja i pomoc](docs/INSTALL.md)
+
+### First drawing / Pierwszy rysunek
+
+Open a model → select the final solid or Body → choose a style → generate the drawing → review the dimensions and operation report.
+
+Otwórz model → zaznacz końcową bryłę lub Body → wybierz styl → wygeneruj rysunek → sprawdź wymiary i raport operacji.
+
+For a drawing that fills the selected sheet, choose **Fill / Wypełnij** in the scale settings. Keep the FCStd document if you want to edit the drawing later.
 
 ## English
 
@@ -42,6 +107,37 @@ TechDraw Studio is an independent FreeCAD add-on that helps automate the routine
 - Leonardo da Vinci, Edison 1880 and Nikola Tesla 1888 styles.
 - Technical posters with adjustable model colours and separate lettering controls (size, width, slant and weight).
 - Offline operation, Polish/English interface and built-in resources; some specialist reports remain in Polish.
+
+### Eight styles, three purposes
+
+| Purpose | Styles |
+| --- | --- |
+| Engineering documentation | ISO-style, workshop, Lwów 1931, GOST PL |
+| Historical illustration | Leonardo da Vinci, Edison 1880, Tesla 1888 |
+| Presentation | Technical poster |
+
+All styles are based on the selected model geometry. Historical plates are contemporary interpretations, not original historical or official patent documents.
+
+## Polski
+
+TechDraw Studio to hobbystyczny dodatek do FreeCAD, którego głównym celem jest ułatwienie przejścia od modelu przestrzennego do edytowalnego rysunku technicznego. Automat proponuje rzuty, przekroje, izometrię, wymiary i opisy cech; użytkownik może dalej poprawiać dokumentację w TechDraw.
+
+- Współczesny arkusz ISO, warsztatowy, szkoła lwowska 1931 i GOST PL; osobne plansze Leonarda, Edisona, Tesli i plakaty.
+- Rozpoznawanie otworów, gwintów z operacji Hole oraz moletowania z metadanych Surface Studio.
+- Kolor modelu na plakacie, regulacja kroju i proporcji liternictwa, eksport SVG/PDF/PNG 300 dpi.
+- Numeracja rysunków, zapamiętywanie ostatniego katalogu eksportu, lokalna praca offline. Interfejs PL/EN; część raportów specjalistycznych pozostaje po polsku.
+
+Instalacja: zamknij FreeCAD, przenieś poprzednią kopię poza `Mod`, rozpakuj ZIP, sprawdź obecność `Mod/RysunekTechniczny/InitGui.py`, uruchom program i wybierz **TechDraw Studio**. Po opracowaniu rysunku zweryfikuj wymiary i dane technologiczne.
+
+### Osiem stylów, trzy zastosowania
+
+| Zastosowanie | Style |
+| --- | --- |
+| Dokumentacja techniczna | ISO, warsztatowy, Lwów 1931, GOST PL |
+| Ilustracja historyczna | Leonardo, Edison 1880, Tesla 1888 |
+| Prezentacja projektu | Plakat techniczny |
+
+Arkusze techniczne można dalej edytować w TechDraw. Plansze i plakaty pozwalają przedstawić tę samą geometrię w odmiennym języku graficznym. Własne liternictwo, kolory modelu i format papieru można dopasować do projektu.
 
 ## Gallery / Galeria
 
@@ -67,32 +163,15 @@ TechDraw Studio is an independent FreeCAD add-on that helps automate the routine
 
 *Actual development exports, resized and with sample author names anonymized. Patent-style plates are illustrative, not official patent documents. The excavator example uses FreeCAD’s AssemblyExample model. Always verify technical dimensions and completeness before manufacturing.*
 
-## Installation / Instalacja
+## Help / Pomoc
 
-1. Close FreeCAD. Move any previous copy of the add-on **outside** the `Mod` directory.
-2. Extract the `RysunekTechniczny` folder from the selected release into the active profile's `Mod` directory.
-3. Ensure `Mod/RysunekTechniczny/InitGui.py` exists. Start FreeCAD and select **TechDraw Studio**.
-4. Open a model, select a solid or Body, choose a style and generate the drawing. Review the report.
+**FreeCAD requirements / Wymagania:** FreeCAD with TechDraw, Python and PySide supplied by FreeCAD. No separate font installation is required. / FreeCAD z TechDraw oraz dołączonym Pythonem i PySide. Nie trzeba osobno instalować czcionek.
 
-Find the active `Mod` directory in the FreeCAD Python console:
+- Workbench missing? / Brak środowiska pracy? [Installation and troubleshooting / Instalacja i rozwiązywanie problemów](docs/INSTALL.md).
+- Report bugs with the add-on version, FreeCAD version, operating system, settings, operation report and a model that can be shared. / Przy zgłoszeniu podaj wersję dodatku, FreeCADa, system, ustawienia, raport i model, który można udostępnić.
+- [Open an issue / Zgłoś błąd](https://github.com/SQ2KRR/TechDrawStudio/issues) · [Contributing / Współpraca](CONTRIBUTING.md)
 
-```python
-import os, FreeCAD as App
-print(os.path.join(App.getUserAppDataDir(), "Mod"))
-```
-
-[Detailed installation and troubleshooting / Instalacja i pomoc](docs/INSTALL.md)
-
-## Polski
-
-TechDraw Studio to hobbystyczny dodatek do FreeCAD, którego głównym celem jest ułatwienie przejścia od modelu przestrzennego do edytowalnego rysunku technicznego. Automat proponuje rzuty, przekroje, izometrię, wymiary i opisy cech; użytkownik może dalej poprawiać dokumentację w TechDraw.
-
-- Współczesny arkusz ISO, warsztatowy, szkoła lwowska 1931 i GOST PL; osobne plansze Leonarda, Edisona, Tesli i plakaty.
-- Rozpoznawanie otworów, gwintów z operacji Hole oraz moletowania z metadanych Surface Studio.
-- Kolor modelu na plakacie, regulacja kroju i proporcji liternictwa, eksport SVG/PDF/PNG 300 dpi.
-- Numeracja rysunków, zapamiętywanie ostatniego katalogu eksportu, lokalna praca offline. Interfejs PL/EN; część raportów specjalistycznych pozostaje po polsku.
-
-Instalacja: zamknij FreeCAD, przenieś poprzednią kopię poza `Mod`, rozpakuj ZIP, sprawdź obecność `Mod/RysunekTechniczny/InitGui.py`, uruchom program i wybierz **TechDraw Studio**. Po opracowaniu rysunku zweryfikuj wymiary i dane technologiczne.
+Before manufacturing, verify the views, dimensions, tolerances, material and other technological requirements. / Przed wykonaniem części sprawdź rzuty, wymiary, tolerancje, materiał i pozostałe wymagania technologiczne.
 
 ## Project philosophy / Filozofia projektu
 
