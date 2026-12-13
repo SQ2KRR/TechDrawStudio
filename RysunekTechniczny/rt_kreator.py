@@ -90,9 +90,10 @@ class Decyzje:
     ciecia_na_glownym: bool = False
     szczegoly: bool = False
     arkusze_uzupelniajace: bool = False
+    trzy_rzuty: bool = False
 
     def __post_init__(self):
-        if any(type(v) is not bool for v in (self.proponowane_rzuty,self.ciecia_na_glownym,self.szczegoly,self.arkusze_uzupelniajace)):
+        if any(type(v) is not bool for v in (self.proponowane_rzuty,self.ciecia_na_glownym,self.szczegoly,self.arkusze_uzupelniajace,self.trzy_rzuty)):
             raise ValueError('Nieprawidłowe decyzje kreatora.')
         if self.indeks_ciecia is not None and (type(self.indeks_ciecia) is not int or self.indeks_ciecia<0):
             raise ValueError('Nieprawidłowy indeks cięcia.')
@@ -110,12 +111,20 @@ def zastosuj_decyzje(pl,p0,d):
     p=dict(pl['parametry'])
     if not d.proponowane_rzuty:
         p.update({k:p0[k] for k in ('lewy','gora','format_arkusza','pion')})
-    if d.indeks_ciecia is None:
+    if d.trzy_rzuty:
+        p.update(lewy=True, gora=True, wypelnij=p['skala'] is None)
+    indeks_ciecia = d.indeks_ciecia
+    if (indeks_ciecia is None and d.trzy_rzuty and p0['przekroj']
+            and p0['procent'] == 50 and pl.get('kanal_osiowy') and pl['ciecia']):
+        # Domyślne 50% traktujemy jako cięcie osiowe, jeśli znaleziono kanał.
+        # Ręcznie przesunięte cięcie i polecenie „Bez przekroju” są rozstrzygające.
+        indeks_ciecia = 0
+    if indeks_ciecia is None:
         p.update(przekroj=p0['przekroj'],procent=p0['procent'])
         pierwsze=next((c for c in pl['ciecia'] if c.rodzaj==p['przekroj'] and abs(c.procent-p['procent'])<=1e-10),None)
     else:
-        if d.indeks_ciecia>=len(pl['ciecia']): raise ValueError('Nieaktualna propozycja cięcia.')
-        pierwsze=pl['ciecia'][d.indeks_ciecia]
+        if indeks_ciecia>=len(pl['ciecia']): raise ValueError('Nieaktualna propozycja cięcia.')
+        pierwsze=pl['ciecia'][indeks_ciecia]
         p.update(przekroj=pierwsze.rodzaj,procent=pierwsze.procent)
     # Obliczamy układ ponownie, ponieważ użytkownik może odrzucić propozycję.
     u=planuj(pl['rozmiary'],p)
@@ -126,7 +135,7 @@ def zastosuj_decyzje(pl,p0,d):
 
 def podglad_decyzji(pl,p0,d,wyglad=None):
     p,c=zastosuj_decyzje(pl,p0,d)
-    uz,brak=uzupelnienia(p,c,8 if d.arkusze_uzupelniajace else 0)
+    uz,brak=uzupelnienia(p,c,8 if d.arkusze_uzupelniajace and not d.trzy_rzuty else 0)
     return dict(wersja=WERSJA_KONTRAKTU,format=p['uklad']['format'],skala=p['uklad']['skala'],
                 svg=podglad(p['rozmiary'],p['parametry'],p['uklad'],wyglad),
                 dodatkowe_arkusze=len(uz),niepokryte_ciecia=len(brak),rodzaj_podgladu='obwiednie')

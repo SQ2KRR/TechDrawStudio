@@ -112,11 +112,9 @@ class Narzedzie:
                 from pathlib import Path
                 if Q.QMessageBox.question(Gui.getMainWindow(),t,'Ilustracja celowo pomija wybrane cechy. Nie używaj jej do produkcji. Operacje OCCT mogą chwilowo blokować interfejs. Kontynuować?',Q.QMessageBox.Yes|Q.QMessageBox.No,Q.QMessageBox.No)!=Q.QMessageBox.Yes: return
                 svg,d=z_wyboru(Gui.Selection.getSelectionEx())
-                from rt_eksport import dialog_zapisu
-                sciezka=dialog_zapisu(Gui.getMainWindow(),'Uproszczona-ilustracja','svg',
-                                      lambda plik: Path(plik).write_text(svg,encoding='utf-8'))
+                sciezka,_=Q.QFileDialog.getSaveFileName(Gui.getMainWindow(),t,'Uproszczona-ilustracja.svg','SVG (*.svg)')
                 if not sciezka: return
-                d['zapisano']=sciezka
+                Path(sciezka).write_text(svg,encoding='utf-8'); d['zapisano']=sciezka
             else:
                 from rt_warsztat import Q
                 from rt_audyt_zapisu import sprawdz_kopie

@@ -117,6 +117,17 @@ def punkty_widoku(v):
 
 def proste_widoczne(v):
     """Powiązanie prostych HLR bez ukrytych i kosmetycznych krawędzi."""
+    return _proste_rzutu(v, ukryte_docelowe=False)
+
+
+def proste_ukryte(v):
+    """Jednoznaczne natywne krawędzie ukryte, bez pokrywających się widocznych."""
+    if not getattr(v, 'HardHidden', False):
+        return []
+    return _proste_rzutu(v, ukryte_docelowe=True)
+
+
+def _proste_rzutu(v, *, ukryte_docelowe):
     from rt_widocznosc_krawedzi import indeksy_widoczne, zgodny_odcinek, odfiltruj_kosmetyke
     s = float(v.getScale())
     if not math.isfinite(s) or s <= 0 or not hasattr(v,'getHiddenEdges'):
@@ -162,6 +173,10 @@ def proste_widoczne(v):
             kolejnosc = False
         else:
             widoczne = oczyszczone
+    if ukryte_docelowe:
+        # Nakładające się krawędzie nie dają pewnego punktu zaczepienia wymiaru.
+        widoczne, ukryte = ukryte, widoczne
+        kolejnosc = False
     indeksy = set(indeksy_widoczne(natywne,widoczne,ukryte,zgodny_odcinek,kolejnosc=kolejnosc))
     return [(f'Edge{p["indeks"]}',*p['konce']) for p in natywne if p['indeks'] in indeksy]
 
@@ -302,11 +317,20 @@ def geometria_strony(v, rygorystycznie=False, linie_sasiadow=None):
             continue
         if not ten_sam(v,inny):
             b=obwiednia_z_geometrii(inny)
-            if b is not None: przeszkody.append((inny.Label,przenies(i,b)))
-            elif rygorystycznie: raise ValueError(f"Nieprzeliczony widok: {inny.Label}.")
+            gotowa_geometria = b is not None
+            if b is None and rygorystycznie:
+                # Chroń obszar pustego rzutu. Obwiednia służy wyłącznie
+                # do rezerwowania miejsca, nigdy jako referencja pomiarowa.
+                from rt_bryla import przewidywanie_widoku
+                przewidywana = przewidywanie_widoku(inny)
+                if przewidywana is None:
+                    raise ValueError(f"Nieprzeliczony widok: {inny.Label}.")
+                b = przewidywana[0]
+            if b is not None:
+                przeszkody.append((inny.Label,przenies(i,b)))
             for o in wymiary_widoku(inny):
                 przeszkody.append((o.Label,przenies(i,obszar_napisu(opis_istniejacego(o),(float(o.X),float(o.Y))))))
-            if linie_sasiadow is not None:
+            if linie_sasiadow is not None and gotowa_geometria:
                 from rt_kolizje_linii import Linia
                 def punkt_lokalny(p):
                     q=el.mapFromScene(i.mapToScene(QtCore.QPointF(p[0]*r,-p[1]*r)))

@@ -17,6 +17,10 @@ def analizuj(ksztalty, ustawienia, pelny_raport=True):
     def rozmiary(n,x):
         r,c=obwiednia_rzutu(bryly,App.Vector(*n),App.Vector(*x)); return r,tuple(c)
     p0=ustawienia.parametry_automatu()
+    if pojedyncza:
+        from rt_wyciagniecie import dna_wnek, kierunek_wyciagniecia
+        p0['kierunek_wyciagniecia'] = kierunek_wyciagniecia(bryly[0])
+        p0['dna_wnek'] = dna_wnek(bryly[0])
     rowki = []
     if pojedyncza and p0['styl'] in ('iso', 'warsztat'):
         from rt_naciecia import naciecia

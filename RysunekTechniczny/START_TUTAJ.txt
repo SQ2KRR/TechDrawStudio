@@ -1,4 +1,4 @@
-TechDraw Studio 1.0.0  |  SQ2KRR  |  Wydanie / Release
+TechDraw Studio 1.0.8  |  SQ2KRR  |  Wydanie / Release
 
 PL   Zamknij FreeCAD. Przenieś poprzednią wersję poza Mod. Wypakuj folder
      RysunekTechniczny do Mod. Sprawdź Mod/RysunekTechniczny/InitGui.py.
@@ -6,18 +6,7 @@ PL   Zamknij FreeCAD. Przenieś poprzednią wersję poza Mod. Wypakuj folder
      Wybierz styl, uzupełnij „Najważniejsze ustawienia” i kliknij główny
      przycisk. Instrukcja jest w README.md i w ⋯ → O programie.
 
-     FreeCAD 26.3 na Windows używa %APPDATA%\FreeCAD\v26-3\Mod
-     W „Najważniejszych ustawieniach” plakatu znajdziesz „Kolor modelu”.
-     „Krój i kształt liter…” otwiera próbkę pisma i regulację liter.
-     Po zmianach wygeneruj planszę ponownie.
-     Nad rysunkiem wybierz „Zapisz SVG…”, „PDF…” lub „PNG 300 dpi…”.
-     Wszystkie style pamiętają wspólny folder ostatniego udanego zapisu.
-
 EN   Close FreeCAD. Move the old version outside Mod. Extract the folder
      RysunekTechniczny into Mod. Check Mod/RysunekTechniczny/InitGui.py.
      Start FreeCAD, select TechDraw Studio and a solid in the tree.
      See README.md and ⋯ → About for installation and usage.
-     Look for Model colour and Typeface and lettering under Essential settings.
-     Generate the poster or plate again to see the changes.
-     Use Save SVG…, PDF… or PNG 300 dpi… above the drawing.
-     All styles share the last successful export folder across restarts.

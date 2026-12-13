@@ -52,14 +52,53 @@ class WynikArkuszy:
         return s
 
 
+def _dokument_zrodel(obs):
+    doc = App.ActiveDocument
+    if not obs or doc is None or len({o.Name for o in obs}) != len(obs):
+        raise ValueError('Wybierz różne źródła jednego aktywnego dokumentu.')
+    for o in obs:
+        if o.Document.Name != doc.Name or not ten_sam(doc.getObject(o.Name), o):
+            raise ValueError('Źródło nie należy już do aktywnego dokumentu: '+o.Name)
+    return doc
+
+
+def _obiekty_zrodel(obs):
+    """Źródła i ich zależności w kolejności pozwalającej wskazać konkretną operację."""
+    wynik = {}
+    for o in obs:
+        for q in (o, *o.OutListRecursive):
+            wynik.setdefault((q.Document.Name, q.Name), q)
+    return wynik.values()
+
+
+def _sprawdz_stan_zrodla(o):
+    stan = tuple(o.State)
+    opis = f'{o.Label} ({o.Name}), stan FreeCAD: {", ".join(stan)}'
+    if any(t in stan for t in ('Invalid', 'Error')):
+        szczegoly = o.getStatusString() if hasattr(o, 'getStatusString') else ''
+        raise ValueError(f'Błąd źródła rysunku: {opis}'+(f'. {szczegoly}' if szczegoly else ''))
+    if 'Touched' in stan:
+        raise ValueError(f'Źródło nadal wymaga przeliczenia: {opis}. Sprawdź operację źródłową i jej zależności.')
+
+
+def _przelicz_zrodla_przed_analiza(obs):
+    """Przelicz zaległe operacje FreeCAD przed pierwszym podpisem geometrii.
+
+    Późniejsze kontrole podpisu nie przeliczają modelu. Zmiana po analizie
+    wymaga nowego planu i nie może zostać zaakceptowana w tle.
+    """
+    doc = _dokument_zrodel(obs)
+    if any('Touched' in o.State for o in _obiekty_zrodel(obs)):
+        doc.recompute()
+
+
 def migawka_zrodla(obs):
     """Jeden odczyt kształtu na źródło; podpis tej samej kopii BREP."""
-    doc=App.ActiveDocument
-    if not obs or doc is None or len({o.Name for o in obs})!=len(obs): raise ValueError('Wybierz różne źródła jednego aktywnego dokumentu.')
+    doc=_dokument_zrodel(obs)
     wynik=[]; ksztalty={}; brepy={}
+    for o in _obiekty_zrodel(obs):
+        _sprawdz_stan_zrodla(o)
     for o in obs:
-        if o.Document.Name!=doc.Name or not ten_sam(doc.getObject(o.Name),o) or any(t in o.State for t in ('Touched','Invalid','Error')):
-            raise ValueError('Źródło zmieniło się lub wymaga przeliczenia: '+o.Name)
         s=ksztalt_globalny(o); dane=s.exportBrepToString()
         if isinstance(dane,str): dane=dane.encode('utf-8')
         if not isinstance(dane,bytes) or not dane: raise ValueError('Nie potwierdzono BREP: '+o.Name)
@@ -78,7 +117,9 @@ def sprawdz_zrodla(obs,analiza):
 def analizuj_model(obs,ustawienia,pelny_raport=True):
     from rt_analiza_brep import analizuj
     if not isinstance(ustawienia,Ustawienia): raise ValueError('Nieprawidłowe ustawienia kreatora.')
-    obs=tuple(obs); podpis,ksztalty,_=migawka_zrodla(obs)
+    obs=tuple(obs)
+    _przelicz_zrodla_przed_analiza(obs)
+    podpis,ksztalty,_=migawka_zrodla(obs)
     pl,tresc=analizuj(ksztalty,ustawienia,pelny_raport)
     a=Analiza(podpis,ustawienia,pl,tresc); sprawdz_zrodla(obs,a)
     return a
@@ -105,13 +146,13 @@ def utworz_arkusze(obs,analiza,decyzje,dane,wyglad=None,*,izometria=False,zglos_
     page=utworz(list(obs),dane=dane,**({'zglos_uwage':zglos_uwage} if zglos_uwage is not None else {}),metoda=wyglad.metoda if wyglad else 'E',**p); strony=[page]; bledy=[]; operacje=[]; wykonane=[]
     def gotowe():
         sprawdz_zrodla(obs,analiza)
-    if izometria:
+    if izometria and not decyzje.trzy_rzuty:
         try:
             from rt_izometria_cad import utworz_izometrie
             gotowe(); front=next(g.Anchor for g in page.Views if g.TypeId=='TechDraw::DrawProjGroup')
             v=utworz_izometrie(front); operacje.append(v.Label)
         except Exception as e: bledy.append('Izometria: '+str(e))
-    if decyzje.ciecia_na_glownym or decyzje.szczegoly:
+    if not decyzje.trzy_rzuty and (decyzje.ciecia_na_glownym or decyzje.szczegoly):
         try:
             from rt_dodatkowe_cad import czekaj_na_arkusz, przekroje, szczegoly, wykonaj_przekroje, wykonaj_szczegoly
             front=next(g.Anchor for g in page.Views if g.TypeId=='TechDraw::DrawProjGroup')
@@ -124,7 +165,7 @@ def utworz_arkusze(obs,analiza,decyzje,dane,wyglad=None,*,izometria=False,zglos_
                 if bs: operacje.append(f'Szczegóły bez miejsca lub poza zakresem: {len(bs)}.')
         except Exception as e: bledy.append('Widoki na głównym arkuszu: '+str(e))
     pokryte={k for cut in wykonane for k in cut.cechy}
-    uz,_=uzupelnienia(pl,pierwsze,8 if decyzje.arkusze_uzupelniajace else 0,pokryte)
+    uz,_=uzupelnienia(pl,pierwsze,8 if decyzje.arkusze_uzupelniajace and not decyzje.trzy_rzuty else 0,pokryte)
     oznaczenia=[str(getattr(q,'SectionSymbol','')) for q in page.Views]+[str(getattr(q,'Reference','')) for q in page.Views]
     for cut,param,_ in uz:
         try:

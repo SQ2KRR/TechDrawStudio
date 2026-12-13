@@ -1,4 +1,4 @@
-"""Objaśnienia arkusza wykonawczego z rozpoznanych cech bryły: gwinty i moletowanie.
+"""Objaśnienia arkusza wykonawczego z rozpoznanych cech bryły: gwinty, moletowanie, fazy.
 
 Linia odniesienia (TechDraw::DrawViewBalloon bez dymka) wskazuje rzeczywistą
 krawędź cechy w rzucie. Zarys gwintu (cienkie linie średnicy nominalnej, łuk 3/4
@@ -10,7 +10,7 @@ makeCosmeticLine przyjmują milimetry modelu (przed skalą widoku) względem
 środka geometrycznego rzutu, oś Y w górę. getVisibleEdges zwraca te same
 wartości pomnożone przez skalę, z osią Y w dół.
 """
-from math import cos, isfinite, radians, sin, sqrt
+from math import cos, dist, isfinite, radians, sin, sqrt
 
 import FreeCAD as App
 
@@ -207,7 +207,7 @@ def odnosnik(page, v, kotwica, tekst, cel_arkusza, rodzaj, grot='Filled arrow'):
     s = float(v.getScale())
     srodek = na_arkusz(v, (0., 0.))
     b = doc.addObject('TechDraw::DrawViewBalloon', 'ObjasnienieRT')
-    b.Label = ('Gwint ' if rodzaj == 'gwint' else 'Moletowanie ') + tekst
+    b.Label = {'gwint': 'Gwint ', 'moletowanie': 'Moletowanie ', 'faza': 'Faza '}.get(rodzaj, '') + tekst
     b.SourceView = v
     b.Text = tekst
     b.BubbleShape = 'Line'
@@ -223,16 +223,20 @@ def odnosnik(page, v, kotwica, tekst, cel_arkusza, rodzaj, grot='Filled arrow'):
     return b
 
 
-class LiniaCiagla:
+class StylLinii:
     """Nowe krawędzie kosmetyczne TechDraw dostają typ linii z preferencji
-    Decorations/CenterLineStyle (domyślnie kreskowa). Na czas tworzenia
-    ustawiamy linię ciągłą i przywracamy wartość użytkownika."""
+    Decorations/CenterLineStyle, a nie z argumentu makeCosmeticLine. Na czas
+    tworzenia ustawiamy żądany typ (ISO 128-20: 1 ciągła, 4 kreska–kropka)
+    i przywracamy wartość użytkownika."""
     SCIEZKA = 'User parameter:BaseApp/Preferences/Mod/TechDraw/Decorations'
+
+    def __init__(self, styl=1):
+        self.styl = styl
 
     def __enter__(self):
         self.p = App.ParamGet(self.SCIEZKA)
         self.bylo = self.p.GetInt('CenterLineStyle', -12345)
-        self.p.SetInt('CenterLineStyle', 1)
+        self.p.SetInt('CenterLineStyle', self.styl)
         return self
 
     def __exit__(self, *_):
@@ -243,12 +247,15 @@ class LiniaCiagla:
         return False
 
 
-def linie_kosmetyczne(v, odcinki, grubosc=.13):
-    """Cienkie linie ciągłe w układzie rzutu; zwraca liczbę dodanych."""
+LiniaCiagla = StylLinii
+
+
+def linie_kosmetyczne(v, odcinki, grubosc=.13, styl=1):
+    """Cienkie linie w układzie rzutu (domyślnie ciągłe); zwraca liczbę dodanych."""
     n = 0
-    with LiniaCiagla():
+    with StylLinii(styl):
         for a, b in odcinki:
-            v.makeCosmeticLine(App.Vector(a[0], a[1], 0), App.Vector(b[0], b[1], 0), 1, grubosc)
+            v.makeCosmeticLine(App.Vector(a[0], a[1], 0), App.Vector(b[0], b[1], 0), styl, grubosc)
             n += 1
     return n
 
@@ -542,6 +549,113 @@ def objasnij_molet(page, cecha, gr, zajete, widoki):
     return [f'{tekst}: brak rzutu z widoczną tworzącą walca lub miejsca na odnośnik — dopisz ręcznie.']
 
 
+# ---------------------------------------------------------------- faza
+
+def tekst_fazy(cecha):
+    """„5 × 45°” dla fazy o równych nogach; inne fazy zostają przy wymiarach automatu."""
+    a, b = cecha.dane.get('nogi') or (None, None)
+    if a is None or abs(a - b) > 1e-3:
+        return None
+    tekst = f'{liczba(a)} × 45°'
+    n = cecha.dane.get('krotnosc', 1)
+    return f'{n}× {tekst}' if n > 1 else tekst
+
+
+def odcinki_fazy(u, cecha):
+    """Linia fazy w rzucie (pary punktów) — tylko tam, gdzie faza leży krawędzią do widza."""
+    d = cecha.dane
+    if d.get('plaska'):
+        if abs(abs(_dot(u.d, d['kierunek'])) - 1) > 1e-4:
+            return []
+        return [(u.rzut(d['punkty'][0]), u.rzut(d['punkty'][1]))]
+    os = cecha.os
+    if os is None or 'promienie' not in d or abs(_dot(u.d, os.kierunek)) > 1e-4:
+        return []
+    bok = _norm(_cross(u.d, os.kierunek))
+    (t0, t1), (r0, r1) = cecha.zakres, d['promienie']
+    wynik = []
+    for znak in (1, -1):
+        def p(t, r):
+            return tuple(a + znak * r * b for a, b in zip(os.punkt_na(t), bok))
+        wynik.append((u.rzut(p(t0, r0)), u.rzut(p(t1, r1))))
+    return wynik
+
+
+def _widoczny_odcinek(u, a, b, tol=.05):
+    return any((dist(p, a) <= tol and dist(q, b) <= tol) or (dist(p, b) <= tol and dist(q, a) <= tol)
+               for p, q in u.odcinki())
+
+
+def wymiary_odcinka(page, v, u, a, b, wartosci):
+    """Wymiary liniowe, których oba wierzchołki są końcami linii fazy (nogi fazy)."""
+    from rt_bryla import ten_sam
+    wynik = []
+    for d in page.Views:
+        if not d.isDerivedFrom('TechDraw::DrawViewDimension') or str(d.Type) not in ('DistanceX', 'DistanceY', 'Distance'):
+            continue
+        try:
+            refs = d.References2D
+            if len(refs) != 1 or not ten_sam(refs[0][0], v) or len(refs[0][1]) != 2:
+                continue
+            nazwy = refs[0][1]
+            if not all(n.startswith('Vertex') for n in nazwy):
+                continue
+            pkt = [_warianty(u, v.getVertexByIndex(int(n[6:])).Point)[0] for n in nazwy]
+            trafia = all(min(dist(p, a), dist(p, b)) <= .05 for p in pkt) and dist(pkt[0], pkt[1]) > 1e-6
+            if trafia and any(abs(abs(float(d.getRawValue())) - w) <= 1e-3 for w in wartosci):
+                wynik.append(d)
+        except (ValueError, RuntimeError, AttributeError, TypeError, IndexError):
+            continue
+    return wynik
+
+
+def objasnij_faze(page, cecha, gr, zajete, widoki, nowe=None):
+    """Odnośnik „5 × 45°” na linii fazy zamiast dwóch wymiarów nóg dodanych przez automat.
+
+    Wymiary użytkownika zostają nietknięte. Faza o różnych nogach zostaje przy
+    wymiarach liniowych — zapis „a × b” bez kąta byłby niejednoznaczny.
+    """
+    from rt_audyt_ukladu import obwiednia_wymiaru
+    from rt_audyt_ukladu_cad import odczytaj
+    from rt_izometria import pomocnicza
+    tekst = tekst_fazy(cecha)
+    if tekst is None:
+        return []
+    grupa = cecha.dane.get('grupa') or [cecha]
+    for v in widoki:
+        if pomocnicza(v):
+            continue
+        try:
+            u = Uklad(v)
+        except (ValueError, RuntimeError, AttributeError):
+            continue
+        widoczne = [(a, b) for a, b in odcinki_fazy(u, cecha) if _widoczny_odcinek(u, a, b)]
+        if not widoczne:
+            continue
+        a, b = widoczne[0]
+        wymiary = [d for c in grupa for p, q in odcinki_fazy(u, c)
+                   for d in wymiary_odcinka(page, v, u, p, q, c.dane['nogi'])]
+        wymiary = list({d.Name: d for d in wymiary}.values())
+        if any(nowe is None or d.Name not in nowe for d in wymiary):
+            return [f'{v.Label}: fazę {tekst} opisują wymiary użytkownika — bez zmian.']
+        nazwy = {d.Name for d in wymiary}
+        zwolnione = [obwiednia_wymiaru(w) for w in odczytaj(page)[3] if w.nazwa in nazwy] if nazwy else []
+        wolne = [z for z in zajete if z not in zwolnione]
+        k = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        m = miejsce(na_arkusz(v, k), tekst, gr, wolne)
+        if m is None:
+            continue
+        for d in wymiary:
+            page.removeView(d)
+            d.Document.removeObject(d.Name)
+        zajete[:] = wolne
+        odnosnik(page, v, k, tekst, m[0], 'faza')
+        zajete.append(obwiednia_tekstu(m[0], tekst, m[1]))
+        zamiast = f' zamiast {len(wymiary)} wymiarów nóg' if wymiary else ''
+        return [f'{v.Label}: odnośnik fazy {tekst}{zamiast}.']
+    return [f'Faza {tekst}: brak rzutu z linią fazy lub miejsca na odnośnik — dopisz ręcznie.']
+
+
 # ---------------------------------------------------------------- całość
 
 def grupy_cech(cechy):
@@ -555,12 +669,17 @@ def grupy_cech(cechy):
                      round(c.dlugosc or 0, 2), tuple(round(abs(a), 4) for a in c.os.kierunek))
         elif c.rodzaj == 'moletowanie':
             klucz = ('molet', id(c))
+        elif c.rodzaj == 'faza' and c.dane.get('nogi'):
+            # Jednakowe fazy tego samego kierunku: jeden odnośnik „4× 5 × 45°”.
+            kier = c.dane.get('kierunek') or (c.os.kierunek if c.os else ())
+            klucz = ('faza', tuple(round(n, 3) for n in c.dane['nogi']), bool(c.dane.get('plaska')),
+                     tuple(round(abs(a), 4) for a in kier))
         else:
             continue
         grupy.setdefault(klucz, []).append(c)
     for lista in grupy.values():
         for c in lista:
-            c.dane['krotnosc'] = len(lista) if c.rodzaj == 'gwint' else 1
+            c.dane['krotnosc'] = len(lista) if c.rodzaj in ('gwint', 'faza') else 1
             c.dane['grupa'] = lista
     return list(grupy.values())
 
@@ -585,6 +704,8 @@ def objasnij_grupe(lista, src, strony, nowe, zespol):
             try:
                 if c.rodzaj == 'gwint':
                     wynik = objasnij_gwint(page, c, gr, zajete, widoki, nowe)
+                elif c.rodzaj == 'faza':
+                    wynik = objasnij_faze(page, c, gr, zajete, widoki, nowe)
                 else:
                     wynik = objasnij_molet(page, c, gr, zajete, widoki)
                 doc.commitTransaction()
