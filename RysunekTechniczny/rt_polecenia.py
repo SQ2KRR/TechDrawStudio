@@ -130,8 +130,22 @@ def wypelnij_tabliczke(t, plan, obs, dane):
     t.EditableTexts = pola
 
 
+def rzut_glebokosci(boczny, gorny, przekroj_widok, przekroj):
+    """Widok i kierunek wymiaru grubości: rzut boczny, górny, a bez nich przekrój.
+
+    Przekrój pionowy biegnie wzdłuż -n (grubość poziomo), poziomy wzdłuż x (grubość pionowo).
+    """
+    if boczny is not None:
+        return boczny, 0
+    if gorny is not None:
+        return gorny, 1
+    if przekroj_widok is not None:
+        return przekroj_widok, 0 if przekroj == 'Pionowy' else 1
+    return None, 1
+
+
 def utworz(obs,tryb,format_arkusza,lewy,gora,przekroj,ukryte,procent, styl="warsztat", pion=False, dane=None,
-           auto_wymiary=True, skala=None, zwarty=False, wypelnij=False, rezerwa=14, odstep_min=22, tabliczka="standard", osie_wlasne=None, symbol_przekroju="A", preferuj_mniejszy=True, zglos_uwage=None, metoda='E', numeruj=True):
+           auto_wymiary=True, skala=None, zwarty=False, wypelnij=False, rezerwa=14, odstep_min=22, tabliczka="standard", osie_wlasne=None, symbol_przekroju="A", preferuj_mniejszy=True, zglos_uwage=None, metoda='E', numeruj=True, ukryte_boczne=False):
     doc=App.ActiveDocument
     if osie_wlasne is None:
         n,x=orientacja(tryb)
@@ -185,7 +199,8 @@ def utworz(obs,tryb,format_arkusza,lewy,gora,przekroj,ukryte,procent, styl="wars
         for v in g.Views:
             if str(v.Type)!='Front': v.X,v.Y=xy[str(v.Type)]
         for v in g.Views:
-            if 'HardHidden' in v.PropertiesList: v.HardHidden=ukryte
+            # ukryte_boczne: automat pokazuje głębokość kieszeni poza przekrojem w rzutach bocznych.
+            if 'HardHidden' in v.PropertiesList: v.HardHidden=ukryte or (ukryte_boczne and str(v.Type)!='Front')
         doc.recompute()
         if przekroj:
             normalna=x if przekroj=='Pionowy' else n.cross(x)
@@ -207,8 +222,16 @@ def utworz(obs,tryb,format_arkusza,lewy,gora,przekroj,ukryte,procent, styl="wars
             App.Console.PrintWarning('TechDraw Studio: nie potwierdzono położenia przekroju: '+str(e)+'\n')
             if zglos_uwage is not None: zglos_uwage('Położenie przekroju',e)
     if auto_wymiary:
+        from rt_proces_cad import ponow_puste_rzuty
         try:
-            gabaryty(doc, front, boczny if boczny is not None else gorny, 0 if boczny is not None else 1)
+            ponow_puste_rzuty(page)
+        except RuntimeError as e:
+            App.Console.PrintWarning(str(e)+'\n')
+            if zglos_uwage is not None:
+                zglos_uwage('Geometria rzutów przed wymiarowaniem', e)
+        try:
+            gabaryty(doc, front, *rzut_glebokosci(boczny, gorny, s if przekroj else None, przekroj),
+                      rzuty_zapasowe=tuple(g.Views))
         except Exception as e:
             App.Console.PrintWarning(raport_bledu('Gabaryty po utworzeniu arkusza', e, App.Version()))
             if zglos_uwage is not None: zglos_uwage('Gabaryty arkusza pomocniczego',e)

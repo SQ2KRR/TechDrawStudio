@@ -63,8 +63,6 @@ def objetosc_cm3(zdania):
 
 
 class Plakat(Plansza):
-    styl_pisma = 'plakat'
-
     def __init__(self, figury, dane, opcje, liternictwo, postep=None):
         # Pismo na plakacie zawsze czytelne wprost; pióro i kreskowanie jak u Leonarda.
         super().__init__(figury, 'leonardo', dane, replace(opcje, lustro=False), liternictwo, postep)
@@ -230,7 +228,7 @@ class Plakat(Plansza):
         self.uwagi.append('Dopasowano mniejszy napis do pola plakatu: ' + tekst)
         return wynik
 
-    def pisz(self, tekst, x, y, rozmiar, rola='notatka', wyrownanie='left', limit=None, obrot=None, krycie=.9, wlasne_pismo=True):
+    def pisz(self, tekst, x, y, rozmiar, rola='notatka', wyrownanie='left', limit=None, obrot=None, krycie=.9):
         """Dopasowanie tekstu w wąskich polach bez przerywania generowania plakatu."""
         tekst = self._tekst_jednowierszowy(tekst)
         if not tekst:
@@ -238,13 +236,12 @@ class Plakat(Plansza):
         if rozmiar <= 0 or (limit is not None and limit <= 0):
             self.uwagi.append('Brak miejsca na napis na plakacie: ' + tekst)
             return None
-        w = (self.lit.wlasny('plakat', rola, tekst, x, y, rozmiar, self.tusz, wyrownanie, limit)
-             if wlasne_pismo else None)
-        if w is None and self.kolor_modelu == 'minimal':
+        if self.kolor_modelu == 'minimal':
             self._tekst_svg(tekst, x, y, rozmiar, rola, wyrownanie, limit, obrot)
             return None
-        # W szablonie tytuł jest kaligraficzny, reszta zgodna z wybranym pismem.
-        if w is None and self.lit.ttf is not None and (rola == 'tytul' or getattr(self.lit, 'tryb', 'pioro') == 'druk'):
+        w = None
+        # Tytuł zawsze kaligrafią; pozostałe opisy według wybranego pisma (pióro/druk).
+        if self.lit.ttf is not None and (rola == 'tytul' or getattr(self.lit, 'tryb', 'pioro') == 'druk'):
             def ttf(r, m, l):
                 return self.lit.ttf.renderuj('plakat', rola, tekst, x, y, kolor=self.tusz,
                                               wyrownanie=wyrownanie, limit_mm=l, rozmiar_mm=r, minimum_mm=m)
@@ -286,9 +283,6 @@ class Plakat(Plansza):
 
     def szerokosc(self, tekst, rozmiar, rola):
         tekst = self._tekst_jednowierszowy(tekst)
-        w = self.lit.wlasny('plakat', rola, tekst, 0, 0, rozmiar, self.tusz)
-        if w is not None:
-            return w.szerokosc_mm
         if self.kolor_modelu=='minimal': return len(tekst)*.64*rozmiar
         if self.lit.ttf is not None and (rola == 'tytul' or getattr(self.lit, 'tryb', 'pioro') == 'druk'):
             try:
@@ -631,8 +625,7 @@ class Plakat(Plansza):
             czysta = self._nazwa_wzgledna(f) or czysta
         nazwa = nazwy.get(czysta.casefold(), czysta.lower() if f.rola != 'przekroj' else czysta)
         y = pole.cy + pole.h / 2 + (14 if rzut and self.wymiary_rzutow else 7) * k
-        self.pisz(nazwa, pole.cx, y, 4.6 * k, 'figura', 'center',
-                  limit=max(pole.w, 34*k) if 'figura' in self.lit.typografia else None)
+        self.pisz(nazwa, pole.cx, y, 4.6 * k, 'figura', 'center')
 
     # ------------------------------------------------ wymiary
     def wymiary(self, f, mapa):
@@ -706,26 +699,15 @@ class Plakat(Plansza):
 
     def tytul_karty(self, tekst, x, y, w):
         k = self.k
-        self.pisz(tekst, x, y + 6 * k, 6.2 * k, 'naglowek',
-                  limit=w if 'naglowek' in self.lit.typografia else None)
+        self.pisz(tekst, x, y + 6 * k, 6.2 * k, 'naglowek')
         self.linia((x, y + 8.4 * k), (x + w * .62, y + 8.4 * k), .14)
         return y + 13 * k
 
     def lista(self, pozycje, x, y, w, dol, rozmiar):
         """Wypunktowanie pismem odręcznym; to, co się nie mieści, trafia do uwag."""
-        k = self.k
-        rozmiar_pola = rozmiar
-        # Gdy szerszy krój doda wiersz, dopasuj tę kartę przed pominięciem danych.
-        # Ograniczony zakres zachowuje czytelność także dla długich zestawień.
-        proby = (1., .95, .90, .85, .80) if 'opis' in self.lit.typografia else (1.,)
-        for wsp in proby:
-            rozmiar = rozmiar_pola * wsp
-            krok = rozmiar * 1.22 * self.lit.interlinia()
-            bloki = [(poz, self.zawin(poz, w - 5 * k, rozmiar)) for poz in pozycje]
-            potrzeba = krok * sum(len(linie) for _, linie in bloki) + .45*k*max(0, len(bloki)-1)
-            if y + potrzeba <= dol:
-                break
-        for poz, linie in bloki:
+        k = self.k; krok = rozmiar * 1.22
+        for poz in pozycje:
+            linie = self.zawin(poz, w - 5 * k, rozmiar)
             if y + krok * len(linie) > dol:
                 self.uwagi.append('Część danych nie zmieściła się na plakacie: ' + poz)
                 continue
@@ -797,7 +779,7 @@ class Plakat(Plansza):
         if not wpisy:
             return
         for rozmiar in (3.6 * k, 3.3 * k, 3.0 * k):
-            krok = rozmiar * 1.3 * self.lit.interlinia()
+            krok = rozmiar * 1.3
             najdluzszy = max(self.szerokosc(t, rozmiar, 'notatka') for t in wpisy) + 3 * k
             kolumny = max(1, min(4, int(w // najdluzszy)))
             na_kolumne = max(1, int((dol - y) // krok))
@@ -850,7 +832,7 @@ class Plakat(Plansza):
             self.pisz(etykieta, x + 1.2 * k, yy + wys * .68, rozmiar_e, 'metadane', limit=kol - 2 * k)
             if not _puste(wartosc):
                 self.pisz(str(wartosc), x + kol + 1.5 * k, yy + wys * .72, min(4.2 * k, wys * .62), 'notatka',
-                          limit=w - kol - 3 * k, wlasne_pismo=i<2)
+                          limit=w - kol - 3 * k)
         self.linia((x, y + len(wiersze) * wys), (x + w, y + len(wiersze) * wys), .12)
         self.linia((x + kol, y), (x + kol, y + len(wiersze) * wys), .1)
 
@@ -881,8 +863,7 @@ class Plakat(Plansza):
             self.romb(cx + r * .93 * cos(a), cy + r * .93 * sin(a), .32 * k)
         nazwa = (self.teksty.get('tytul') or self.dane.get('Nazwa') or 'S').split()
         inicjaly = ''.join(s[0] for s in nazwa[:2]).upper() or 'S'
-        self.pisz(inicjaly, cx, cy + r * .1, r * .5, 'tytul', 'center',
-                  limit=r*1.55 if 'tytul' in self.lit.typografia else None)
+        self.pisz(inicjaly, cx, cy + r * .1, r * .5, 'tytul', 'center')
         rok = re.search(r'(\d{4})', str(self.dane.get('Data') or ''))
         if rok:
             self.pisz(rok.group(1), cx, cy + r * .48, min(2.6 * k, r * .2), 'metadane', 'center')

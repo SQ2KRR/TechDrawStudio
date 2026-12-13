@@ -151,8 +151,14 @@ def uklad_zwarty(szer, wys, gleb, lewy, gora, przekroj, format_arkusza,
 def _para_przekroju(w,h,d,przekroj,formaty,styl,pion,skala,wypelnij,rezerwa,odstep,preferuj_mniejszy):
     """Sam rzut odniesienia i przekrój: sąsiednia kolumna albo rząd zamiast
     marnowania dwóch pustych pól na przekątnej. Niezależne położenie przekroju.
+
+    Przy tej samej podziałce przekrój stoi w rzucie: cięcie pionowe obok rzutu,
+    poziome pod nim — wtedy krawędzie obu rysunków leżą w jednej linii. Odstęp
+    mieści strzałkę z literą cięcia i pas wymiarów przekroju.
     """
     sw,sh=(d,h) if przekroj=='Pionowy' else (w,d)
+    odstep=max(odstep,rezerwa+12)
+    w_rzucie=przekroj=='Pionowy'
     l,p,t,b=STYLE[styl]; kand=[]
     for f in formaty:
         W,H=FORMATY[f]; W,H=(H,W) if pion else (W,H)
@@ -173,13 +179,14 @@ def _para_przekroju(w,h,d,przekroj,formaty,styl,pion,skala,wypelnij,rezerwa,odst
             else: x,y=cx,cy+ch/2-h*s/2; sx,sy=cx,cy-ch/2+sh*s/2
             kand.append(dict(format=f,skala=s,x=x,y=y,sx=sx,sy=sy,odstep=odstep,
                 odstep_x=odstep,odstep_y=odstep,szerokosc=W,wysokosc=H,styl=styl,pion=pion,
-                wypelnienie=cw*ch/(aw*ah),limit=limit))
+                wypelnienie=cw*ch/(aw*ah),limit=limit,w_rzucie=poziomo==w_rzucie))
     if not kand: raise ValueError('Rzut i przekrój nie mieszczą się przy wybranej skali i rezerwie.')
+    ocena=lambda k:(k['skala'],k['w_rzucie'],k['limit'])
     if preferuj_mniejszy:
         for f in formaty:
             pas=[k for k in kand if k['format']==f and k['skala']>=1]
-            if pas: return max(pas,key=lambda k:(k['skala'],k['limit']))
-    return max(kand,key=lambda k:(k['skala'],k['limit']))
+            if pas: return max(pas,key=ocena)
+    return max(kand,key=ocena)
 
 
 def polozenia_rzutow(plan, rozmiary, metoda='E'):

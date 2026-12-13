@@ -20,7 +20,7 @@ ZAKRESY = dict(kat=(0,359,135), wysokosc=(5,90,35), cien=(0,100,52),
                kontur=(0,250,100), grubosc=(30,230,100), pismo=(70,140,100))
 DOMYSLNE = {k:v[0] for k,v in LISTY.items()}
 DOMYSLNE.update({k:v[2] for k,v in ZAKRESY.items()})
-DOMYSLNE.update(wlasna_barwa=False, barwa_modelu='#427aa1', podklad={},liczba='3', kolor='#3879a7', akcent='#cd793d', tusz='#293f51',
+DOMYSLNE.update(podklad={},liczba='3', kolor='#3879a7', akcent='#cd793d', tusz='#293f51',
                 roza=True, pieczec=True, ornament=True, winieta=True, plamy=True)
 for i in '123':
     DOMYSLNE['tytul'+i]=''
@@ -44,7 +44,7 @@ def ustawienia(dane):
         if k in ZAKRESY:
             a,b,_=ZAKRESY[k]
             v=min(b,max(a,v))
-        if k in ('kolor','akcent','tusz','barwa_modelu') and not re.fullmatch('#[0-9A-Fa-f]{6}',v):
+        if k in ('kolor','akcent','tusz') and not re.fullmatch('#[0-9A-Fa-f]{6}',v):
             continue
         if k.startswith(('tytul','tekst')):
             v=''.join(c for c in v if c.isprintable() or c=='\n')[:60 if k.startswith('tytul') else 600]
@@ -121,7 +121,7 @@ def pola(p,strefa):
         r=3.8*k*u['pismo']/100
         linie=[l for akapit in u['tekst'+nr].splitlines() for l in p.zawin(akapit,szer-6*k,r)]
         for j,l in enumerate(linie):
-            dol=y+12*k+r*(1+j*1.35)*p.lit.interlinia()
+            dol=y+12*k+r*(1+j*1.35)
             if dol>y+h-2*k:
                 p.uwagi.append('Pole '+nr+' jest za małe. Zmniejsz pismo lub skróć tekst.')
                 break

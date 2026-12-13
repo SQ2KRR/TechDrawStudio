@@ -214,3 +214,36 @@ def planuj_glebokosc_przekroju(nazwa,ks,widoczne,przeciecie,centrum,n,x):
         pas.sort(key=lambda t:t[0].ref); o,os2,dl=pas[0]
         wynik.append(Pomiar(klucz(nazwa,z,i),('DistanceX','DistanceY')[os2],(o.ref,),o.a,o.b,dl,tuple((a.ref,) for a,_,_ in pas[1:])))
     return wynik
+
+
+def planuj_glebokosc_ukryta(nazwa, ks, odcinki, centrum, n, x):
+    """Głębokość kieszeni zamkniętej potwierdzają obie ukryte ściany w rzucie bocznym."""
+    ns = os_ze_znakiem(n)
+    if ns is None or not odcinki:
+        return []
+    os_patrzenia, _ = ns
+    wynik = []
+    for k in ks:
+        if k.otwarte or k.os == os_patrzenia:
+            continue
+        os_szerokosci = next(i for i in range(3) if i not in (os_patrzenia, k.os))
+        glebokosc = k.hi[k.os] - k.lo[k.os]
+        sciany = []
+        for brzeg in (k.lo, k.hi):
+            a, b = list(k.lo), list(k.lo)
+            a[os_szerokosci] = b[os_szerokosci] = brzeg[os_szerokosci]
+            b[k.os] = k.hi[k.os]
+            aa, bb = rzutuj(a, centrum, n, x), rzutuj(b, centrum, n, x)
+            os2 = max(range(2), key=lambda i: abs(aa[i] - bb[i]))
+            if abs(abs(aa[os2] - bb[os2]) - glebokosc) > TOL_POZ or abs(aa[1-os2] - bb[1-os2]) > TOL_POZ:
+                break
+            pasujace = [o for o in odcinki if zgodny_odcinek(o, aa, bb)]
+            if len(pasujace) != 1:
+                break
+            sciany.append((pasujace[0], os2))
+        else:
+            (a, os2), (b, _) = sorted(sciany, key=lambda para: para[0].ref)
+            if a.ref != b.ref:
+                wynik.append(Pomiar(klucz(nazwa, k, k.os), ('DistanceX', 'DistanceY')[os2],
+                                     (a.ref,), a.a, a.b, glebokosc, ((b.ref,),)))
+    return wynik

@@ -15,7 +15,7 @@ from rt_powiazania import TOL_POZ, rzutuj
 from rt_plan_calego import Odcinek, Pomiar, Kandydat, dlugosci, pozycje, wymagane, wybierz, zgodny_odcinek, grupy_otworow
 from rt_plan_wymiarow import Wymiar
 from rt_warsztat import (widoki_strony, wymiary_widoku, refs_wymiaru, proste_widoczne,
-                          punkty_widoku, plan, utworz_wymiary, Q, QtCore)
+                          punkty_widoku, proste_ukryte, plan, utworz_wymiary, Q, QtCore)
 from rt_wymiary import parametry_pisma, tekst_wartosci, komunikat, luki_widoku
 from rt_wskaznik import istniejacy_wymiar
 
@@ -116,11 +116,18 @@ def przygotuj_arkusz(page, wybrany=None, baza=None, pamiec=None, *, zwarte=False
     if pamiec is None: pamiec={}
     szczegoly=[]; kieszenie={}; topologia={}
     from rt_izometria import pomocnicza
+    from rt_wymiary import obwiednia_z_geometrii
     for i,v in enumerate(kolejnosc):
         if pomocnicza(v): continue
+        if any(t in v.State for t in ('Touched','Invalid','Error')) or obwiednia_z_geometrii(v) is None:
+            opis = f'{v.Label}: pominięto wymiarowanie widoku bez gotowej geometrii.'
+            inw[('kontrola_widoku',v.Name,'geometria')] = opis
+            uwagi.append(opis)
+            continue
         if getattr(v,"TypeId","")=="TechDraw::DrawViewDetail":
             szczegoly.append(v); continue
         poczatek=len(kand)
+        ukryte_kieszenie=set(); ukryte=[]
         try:
             geo={}; dowody_rozstawow={}; dowody_boczne={}
             if getattr(v,'TypeId','')=='TechDraw::DrawViewSection':
@@ -150,7 +157,7 @@ def przygotuj_arkusz(page, wybrany=None, baza=None, pamiec=None, *, zwarte=False
             # kandydatami o tej samej wartości co gabaryt lub rozstaw osi.
             try:
                 from rt_kieszenie_cad import odczytaj_kieszenie
-                from rt_kieszenie import wymagane_kieszenie, planuj_kieszenie, planuj_glebokosc_przekroju
+                from rt_kieszenie import wymagane_kieszenie, planuj_kieszenie, planuj_glebokosc_przekroju, planuj_glebokosc_ukryta
                 nazwa=(v.BaseView if geo else v).Source[0].Name
                 ksztalt=geo['shape'] if geo else shape
                 if nazwa not in kieszenie:
@@ -169,6 +176,12 @@ def przygotuj_arkusz(page, wybrany=None, baza=None, pamiec=None, *, zwarte=False
                     p.extend(planuj_glebokosc_przekroju(nazwa,kieszenie[nazwa],geo['widoczne'],geo['przeciecie'],geo['centrum'],geo['n'],geo['x']))
                 else:
                     p.extend(planuj_kieszenie(nazwa,kieszenie[nazwa],odc,c,n,x))
+                    ukryte = [Odcinek(r,a,b) for r,a,b in proste_ukryte(v)] if kieszenie[nazwa] else []
+                    zajete = {q.klucz for q in p}
+                    nowe = [q for q in planuj_glebokosc_ukryta(nazwa,kieszenie[nazwa],ukryte,c,n,x) if q.klucz not in zajete]
+                    ukryte_kieszenie = {q.klucz for q in nowe}
+                    if nowe:
+                        p.extend(nowe)
                     if baza and ten_sam(v,wybrany):
                         from rt_polozenie_kieszeni import planuj_polozenia
                         dp,kom,pok=planuj_polozenia(nazwa,kieszenie[nazwa],odc,punkty_widoku(v),baza,konce,[xyz(q.Point) for q in shape.Vertexes],c,n,x)
@@ -260,6 +273,9 @@ def przygotuj_arkusz(page, wybrany=None, baza=None, pamiec=None, *, zwarte=False
                 if z.rodzaj not in ('profil_zewnetrzny','przelotowy','przelotowy_stopniowany','slepy_plaski','slepy_plaski_stopniowany'):
                     uwagi.append(f'{v.Label}: {z.zrodlo}, ściany {tuple(s.sciana for s in z.stopnie)} — nierozstrzygnięte: {z.uwaga}')
             wszystkie=luki_widoku(v); s=float(v.getScale()); f=parametry_pisma()[0]
+            if not geo and not baza:
+                from rt_wymiary_szkicu_cad import potwierdzone_polozenia
+                p.extend(potwierdzone_polozenia(v,zs,odc,punkty_widoku(v),wszystkie,sprawdz_natywny,stan_pomiaru))
             tekst=getattr(page,'RTWyglad','')
             if isinstance(tekst,str) and tekst:
                 from rt_wyglad_cad import profil_arkusza
@@ -278,7 +294,7 @@ def przygotuj_arkusz(page, wybrany=None, baza=None, pamiec=None, *, zwarte=False
                     from dataclasses import replace
                     altern=[]
                     for refs in q.alternatywy:
-                        o=next((o for o in odc if (o.ref,)==refs),None)
+                        o=next((o for o in (ukryte if q.klucz in ukryte_kieszenie else odc) if (o.ref,)==refs),None)
                         punkty=next(((a,b) for r,a,b in q.alternatywy_punktow if r==refs),None)
                         if o is not None: punkty=(o.a,o.b)
                         if punkty is not None and sprawdz_natywny(v,Pomiar(q.klucz,q.rodzaj,refs,*punkty,q.wartosc)):
@@ -303,6 +319,8 @@ def przygotuj_arkusz(page, wybrany=None, baza=None, pamiec=None, *, zwarte=False
                 # Położenia odnoszą się do jawnej bazy jednego rzutu, nie łączymy
                 # współrzędnych dwóch różnych układów odniesienia.
                 kl=q.klucz if q.klucz[0]!='polozenie' else q.klucz+(v.Name,)
+                if q.klucz[0]=='polozenie' and q.klucz[3]=='obrys':
+                    inw[kl]=f'{inw[q.klucz[:2]]}: {"XY"[q.klucz[2]]}, {v.Label} / obrys'
                 from rt_format_wymiaru import format_liczbowy
                 try:
                     napis,format_spec=format_liczbowy(q.wartosc,q.rodzaj,q.klucz[0]=='rozstaw_pcd')
@@ -322,9 +340,11 @@ def przygotuj_arkusz(page, wybrany=None, baza=None, pamiec=None, *, zwarte=False
                     ile=grupy[q.klucz][1]; napis,format_spec=f'{ile}×'+napis,f'{ile}×'+format_spec
                 # Średnica na rzucie wzdłużnym lub w przekroju ma pierwszeństwo przed
                 # okręgiem w rzucie od czoła — tak wymiaruje się części toczone.
-                k=Kandydat(kl,v.Name,q.refs,stan,q.wartosc,i+(-50 if dowod is not None and dowod.rodzaj=='srednica_przekroju' else 0)); kand.append(k)
+                k=Kandydat(kl,v.Name,q.refs,stan,q.wartosc,i+(20 if q.klucz in ukryte_kieszenie else 0)+(-50 if dowod is not None and dowod.rodzaj=='srednica_przekroju' else 0)); kand.append(k)
                 rodzaj=('Położenie '+('X','Y')[q.klucz[2]]+' od '+q.klucz[3]) if q.klucz[0]=='polozenie' else {'srednica':'Średnica','dlugosc':'Długość stopnia','glebokosc':'Głębokość od wlotu','profil_wymiar':'Wymiar profilu','przejscie':'Faza / zaokrąglenie','kieszen':'Wymiar zagłębienia','rozstaw_pcd':'Okrąg podziałowy','rozstaw_liniowy':'Rozstaw osi','rozstaw_cieciwa':'Cięciwa sąsiednich osi (nie PCD)'}[q.klucz[0]]
                 opis=f'{rodzaj} {q.klucz[1][0]} {q.klucz[1][1]}: {napis}'
+                if q.klucz in ukryte_kieszenie:
+                    opis += ' — głębokość z linii niewidocznych'
                 w=Wymiar(f'3DPlan:{v.Name}:{j}',q.rodzaj,tuple(t*s for t in q.a),tuple(t*s for t in q.b),q.wartosc,f,napis,format_spec=format_spec,dowod_oznaczenia=dowod,dowody_rozstawu=tuple(dowody.values()),zapis_bazy=zapis_bazy if q.klucz[0]=='polozenie' else '')
                 from dataclasses import replace
                 if q.klucz in geo.get('dlugosci_zewnetrzne',set()): w=replace(w,dowod_przekroju='dlugosc')
@@ -357,6 +377,7 @@ def przygotuj_arkusz(page, wybrany=None, baza=None, pamiec=None, *, zwarte=False
         if k in kol:
             nowy=replace(k,stan="konflikt"); wpisy[nowy]=wpisy[k]; kand[j]=nowy
             uwagi.append(f"{k.widok}: {k.refs} — różne cechy wskazują tę samą referencję i typ wymiaru.")
+    preferuj_miejsce_dlugosci(widoki,kand,wpisy)
     wybrane,kom=wybierz(kand)
     uwagi.extend(f'{k}: {s}' for k,s in kom)
     # Wymagane składowe zapisujemy jawnie również wtedy, gdy natywny
@@ -365,6 +386,36 @@ def przygotuj_arkusz(page, wybrany=None, baza=None, pamiec=None, *, zwarte=False
         for kl in klucze:
             inw[kl+(wybrany.Name,)]=f'{inw[("polozenie",k)]}: {"XY"[kl[2]]}, {wybrany.Label} / {kl[3]}'
     return widoki,inw,kand,wybrane,wpisy,uwagi
+
+
+def preferuj_miejsce_dlugosci(widoki, kandydaci, wpisy):
+    """Przy równoważnych długościach wybierz widok z miejscem na wymiar."""
+    from collections import defaultdict
+    from dataclasses import replace
+
+    grupy = defaultdict(list)
+    for i, k in enumerate(kandydaci):
+        if k.klucz[0] == 'dlugosc' and k.stan == 'propozycja':
+            grupy[k.klucz].append(i)
+    for indeksy in grupy.values():
+        if len(indeksy) < 2:
+            continue
+        bez_miejsca = []
+        for i in sorted(indeksy, key=lambda i: (kandydaci[i].priorytet, kandydaci[i].widok)):
+            k = kandydaci[i]
+            w = wpisy[k][0]
+            try:
+                polozenia, _ = plan(widoki[k.widok], [w], rygorystycznie=True)
+            except (ValueError, RuntimeError, AttributeError):
+                break
+            if w.klucz in polozenia:
+                for j in bez_miejsca:
+                    stary = kandydaci[j]
+                    nowy = replace(stary, priorytet=k.priorytet + 1)
+                    kandydaci[j] = nowy
+                    wpisy[nowy] = wpisy.pop(stary)
+                break
+            bez_miejsca.append(i)
 
 
 def raport_plan(inw,wybrane,uwagi,kandydaci=()):
@@ -441,7 +492,7 @@ def zastosuj_grupy(widoki,wybrane,wpisy):
                     # Ponawiamy dowód objętościowy BREP oraz dopasowanie HLR.
                     if kieszenie_aktualne is None:
                         from rt_kieszenie_cad import odczytaj_kieszenie
-                        from rt_kieszenie import planuj_kieszenie, planuj_glebokosc_przekroju
+                        from rt_kieszenie import planuj_kieszenie, planuj_glebokosc_przekroju, planuj_glebokosc_ukryta
                         if getattr(v,'TypeId','')=='TechDraw::DrawViewSection':
                             from rt_przekroje_cad import kontekst_przekroju
                             geo={}; kontekst_przekroju(v,{},geo)
@@ -452,6 +503,11 @@ def zastosuj_grupy(widoki,wybrane,wpisy):
                             ks,_=odczytaj_kieszenie(shape)
                             odc=[Odcinek(r,a,b) for r,a,b in proste_widoczne(v)]
                             pp=planuj_kieszenie(v.Source[0].Name,ks,odc,c,n,x)
+                            if ks:
+                                ukryte=[Odcinek(r,a,b) for r,a,b in proste_ukryte(v)]
+                                zajete={pomiar.klucz for pomiar in pp}
+                                pp.extend(pomiar for pomiar in planuj_glebokosc_ukryta(v.Source[0].Name,ks,ukryte,c,n,x)
+                                          if pomiar.klucz not in zajete)
                         kieszenie_aktualne={z.klucz:z for z in pp}
                     pp=kieszenie_aktualne.get(p.klucz)
                     if pp is None or not zgodny_aktualny_pomiar(v,pp,q) or stan_pomiaru(v,pp,luki_widoku(v))!='propozycja':

@@ -59,7 +59,9 @@ def odczyt_planu(d,ustawienia=None,*,automat=False):
         wzor=ustawienia.parametry_automatu() if automat else ustawienia.parametry()
         wzor.pop('zachowaj_trzy_rzuty',None)  # decyzja o rzutach, nie argument utworz()
         zmienne={'lewy','gora','format_arkusza','pion','przekroj','procent'}
-        if set(param)!=set(wzor) or any(param[k]!=v or type(param[k]) is not type(v) for k,v in wzor.items() if k not in zmienne):
+        # ukryte_boczne: decyzja automatu (kieszeń poza przekrojem), nie ustawienie kreatora.
+        if type(param.get('ukryte_boczne',False)) is not bool: raise ValueError('Nieprawidłowe parametry wyboru widoków.')
+        if set(param)-{'ukryte_boczne'}!=set(wzor) or any(param[k]!=v or type(param[k]) is not type(v) for k,v in wzor.items() if k not in zmienne):
             raise ValueError('Plan zmienił stałe ustawienia kreatora.')
         if any(type(param[k]) is not bool for k in ('lewy','gora','pion')) or param['format_arkusza'] not in ('Auto','A4','A3') or param['przekroj'] not in (None,'Pionowy','Poziomy') or type(param['procent']) not in (int,float) or not 1<=param['procent']<=99:
             raise ValueError('Nieprawidłowe parametry wyboru widoków.')

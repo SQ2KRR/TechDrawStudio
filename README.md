@@ -13,6 +13,8 @@ Automatic engineering drawings, historical plates and technical posters for Free
 
 ## Download / Pobieranie
 
+**TechDraw Studio 1.0.8 preview** · [Changes and installation / Zmiany i instalacja](RELEASE_NOTES_1.0.8.md)
+
 **First public edition 1.0 (1.0.0)** — based on the author-approved internal build 1.0.3.
 
 ### [Download TechDraw Studio 1.0.0 ZIP / Pobierz ZIP](https://github.com/SQ2KRR/TechDrawStudio/releases/download/v1.0.0/TechDrawStudio_1.0.0_MOD.zip)
@@ -22,7 +24,7 @@ Automatic engineering drawings, historical plates and technical posters for Free
 - [Website files](docs/index.html) · [Polska wersja](docs/pl.html) — GitHub Pages site sources. The public website can be activated in Settings → Pages (`main` / `docs`).
 - SHA-256: `a48d0d9a427e6208d8f646d076fffe767dbcc084a1d5c6aac34a20af9d3ac1dc`.
 
-The [RysunekTechniczny](RysunekTechniczny) source tree matches the complete 1.0.0 installation ZIP. Earlier 0.9.0 source-preview files remain available in Git history.
+The [RysunekTechniczny](RysunekTechniczny) source tree matches the 1.0.8 preview package. Earlier 0.9.0 source-preview files remain available in Git history.
 
 ## English
 
@@ -68,7 +70,7 @@ TechDraw Studio is an independent FreeCAD add-on that helps automate the routine
 ## Installation / Instalacja
 
 1. Close FreeCAD. Move any previous copy of the add-on **outside** the `Mod` directory.
-2. Extract `TechDrawStudio_1.0.0_MOD.zip` into the active profile's `Mod` directory.
+2. Extract the `RysunekTechniczny` folder from the selected release into the active profile's `Mod` directory.
 3. Ensure `Mod/RysunekTechniczny/InitGui.py` exists. Start FreeCAD and select **TechDraw Studio**.
 4. Open a model, select a solid or Body, choose a style and generate the drawing. Review the report.
 

@@ -71,6 +71,19 @@ def ciecia(zs,n,x,rozmiary,centrum,kanal=None):
     return sorted(wynik,key=lambda c:(-len(osiowe.intersection(c.cechy)),-len(wazne.intersection(c.cechy)),-len(c.cechy),abs(c.procent-50),c.rodzaj,c.procent))
 
 
+def dno_poza_cieciem(dna,n,x,y,c,roz,ciecie):
+    """Czy któreś dno kieszeni widziane w rzucie głównym leży poza płaszczyzną przekroju."""
+    wlasne=[w for m,w in dna if abs(abs(skalarny(m,n))-1)<=1e-7]
+    if not wlasne: return False
+    if ciecie is None: return True
+    kier,zakres=(x,roz[0]) if ciecie.rodzaj=='Pionowy' else (y,roz[1])
+    t=(ciecie.procent/100-.5)*zakres
+    for w in wlasne:
+        rz=[skalarny(odejmij(p,c),kier) for p in w]
+        if not min(rz)+1e-6<t<max(rz)-1e-6: return True
+    return False
+
+
 def widoczne_stopnie(zs,kierunek):
     """Dla potwierdzonej osi obrotowej wybierz czoło od którego kolejne
     zewnętrzne promienie się odsłaniają. Wynik jest oceną profilu, nie HLR.
@@ -94,7 +107,10 @@ def planuj(cechy,zs,rozmiary,ustawienia,pojedyncza=False):
     """
     ustawienia = dict(ustawienia)
     naciecia = ustawienia.pop('kierunki_naciec', ())
+    wyciagniecie = ustawienia.pop('kierunek_wyciagniecia', None)
+    dna = ustawienia.pop('dna_wnek', ())
     os=os_obrotowa(cechy,pojedyncza)
+    if os: wyciagniecie = None  # walec to też wyciągnięcie, ale ma własną regułę bok + czoło
     kanal=kanal_glowny(cechy) if pojedyncza and ustawienia.get("styl") in ("iso","warsztat") else None
     ramki=[]
     def dodaj(n,x):
@@ -120,6 +136,11 @@ def planuj(cechy,zs,rozmiary,ustawienia,pojedyncza=False):
             for znak in (1,-1):
                 dodaj(n0,tuple(znak*v for v in f.os))
                 dodaj(tuple(-v for v in n0),tuple(znak*v for v in f.os))
+    if wyciagniecie:
+        # Płyta z wyciągnięcia: rzut główny patrzy wzdłuż wyciągnięcia, bo tylko tam widać
+        # cały kształt; reszta bryły to jedna grubość.
+        wzdluz=[(n,x) for n,x in ramki if abs(abs(skalarny(n,wyciagniecie))-1)<=1e-7]
+        if wzdluz: ramki[:]=wzdluz
     otwory=[z for z in zs if z.rodzaj in RODZAJE_OTWOROW]
     kl=lambda z:(z.zrodlo,tuple(s.sciana for s in z.stopnie))
     wymagane={kl(z) for z in otwory}
@@ -144,6 +165,18 @@ def planuj(cechy,zs,rozmiary,ustawienia,pojedyncza=False):
             p=dict(ustawienia,lewy=lewy,gora=gora,przekroj=przekroj)
             p.pop('zachowaj_trzy_rzuty',None)
             if pierwszy: p['procent']=pierwszy.procent
+            dno_poza_przekrojem = dno_poza_cieciem(dna,n,x,y,c,roz,pierwszy)
+            if not p.get('ukryte') and ((not przekroj and otwory) or dno_poza_przekrojem):
+                # Głębokość otworu albo kieszeni, której nie pokazuje żaden przekrój,
+                # widać tylko liniami niewidocznymi w rzutach bocznych. Rzut główny
+                # zostaje bez nich: ukryte dno pokrywa się z widocznym obrysem wlotu.
+                p['ukryte_boczne']=True
+            if wyciagniecie and abs(abs(skalarny(n,wyciagniecie))-1)<=1e-7:
+                # Grubość pokazuje przekrój przez otwór; bez przekroju wystarczy jeden rzut boczny.
+                lewy=False; gora=pierwszy is None or dno_poza_przekrojem
+                p.update(lewy=lewy,gora=gora)
+                kierunki=(n,y) if gora else (n,)
+                czolo=pokrycie_wlotow(otwory,kierunki)
             u=uklad_zwarty(*roz,lewy,gora,przekroj,p['format_arkusza'],p['styl'],p['pion'],p['skala'],p['wypelnij'],p['rezerwa'],p['odstep_min'],p.get('preferuj_mniejszy',True) and not p['wypelnij'])
             pok=set(pierwszy.cechy if pierwszy else ())
             brak=tuple(sorted(wymagane-czolo)); brak_ciec=tuple(sorted(wazne-pok))
@@ -161,7 +194,11 @@ def planuj(cechy,zs,rozmiary,ustawienia,pojedyncza=False):
 
 
 def opis(pl):
-    p=pl['parametry']; u=pl['uklad']; linie=[(('Bryła obrotowa: trzy rzuty.' if p['gora'] else 'Bryła obrotowa: bok i czoło.') if pl['obrotowa'] else 'Trzy rzuty: zachowano pełny zestaw dla geometrii ogólnej.'),
+    p=pl['parametry']; u=pl['uklad']
+    if pl['obrotowa']: pierwsza='Bryła obrotowa: trzy rzuty.' if p['gora'] else 'Bryła obrotowa: bok i czoło.'
+    elif not p['lewy']: pierwsza='Płyta z wyciągnięcia: rzut główny i '+('rzut boczny (grubość).' if p['gora'] else 'przekrój (grubość i otwory).')
+    else: pierwsza='Trzy rzuty: zachowano pełny zestaw dla geometrii ogólnej.'
+    linie=[pierwsza,
         f"Arkusz {u['format']} ({'pionowy' if u['pion'] else 'poziomy'}), podziałka {opis_skali(u['skala'])}. Potencjalnie dostępne wloty: {len(pl['czolo'])}."]
     if pl.get("kanal_osiowy"): linie.append("Dominujący kanał: klasyczna ramka i przekrój wzdłuż jego osi.")
     if pl['ciecia']:

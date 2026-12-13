@@ -7,7 +7,7 @@ kierunku patrzenia. Gwint i moletowanie pochodzą z jawnych danych modelu
 nigdy na rysunek.
 """
 from dataclasses import dataclass, field
-from math import degrees, isfinite, pi, sqrt
+from math import atan2, degrees, isfinite, pi, sqrt
 
 TOL = 1e-6
 TOL_OSI = 1e-4
@@ -81,6 +81,11 @@ def _dot(a, b):
 
 def _cross(a, b):
     return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def _srodek_parametrow(f):
+    u0, u1, v0, v1 = f.ParameterRange
+    return (u0 + u1) / 2, (v0 + v1) / 2
 
 
 def _kanon(d):
@@ -224,6 +229,7 @@ class Rozpoznanie:
         self._otwory(gwinty, glowna)
         self._czopy(glowna)
         self._fazy()
+        self._fazy_plaskie()
         self._okresowe()
         self._wzory_otworow()
         self._molety(molety)
@@ -318,8 +324,76 @@ class Rozpoznanie:
                 opis = f'faza {liczba(dl)} × {liczba(90 - kat if kat > 45 else kat, 1)}°'
             else:
                 opis = f'stożek {liczba(2 * kat, 1)}°, Ø{liczba(2 * max(promienie))}/Ø{liczba(2 * min(promienie))}'
+            # Promień przy każdym końcu zakresu — potrzebny do wskazania linii fazy w rzucie.
+            r_t0 = min(f.Vertexes, key=lambda v: abs(os.rzut(_v(v.Point)) - t0))
+            r_t1 = min(f.Vertexes, key=lambda v: abs(os.rzut(_v(v.Point)) - t1))
             self.cechy.append(Cecha('faza' if 'faza' in opis else 'stozek', opis, (i,), os,
-                                    2 * max(promienie), (t0, t1), dict(kat=kat)))
+                                    2 * max(promienie), (t0, t1),
+                                    dict(kat=kat, nogi=(dl, dr), promienie=(os.odleglosc(_v(r_t0.Point)),
+                                                                          os.odleglosc(_v(r_t1.Point))))))
+
+    # -- fazy krawędzi płaskich ścian
+    def _sasiad(self, krawedz, pomin):
+        """Ściana (indeks, obiekt) przylegająca do krawędzi, inna niż pomin."""
+        for j, g in enumerate(self.k.Faces):
+            if j != pomin and any(krawedz.isSame(e) for e in g.Edges):
+                return j, g
+        return None, None
+
+    def _fazy_plaskie(self):
+        """Faza na krawędzi dwóch płaszczyzn: płaska czworokątna ściana, której dwie
+        przeciwległe krawędzie stykają się z płaszczyznami tworzącymi wypukły narożnik.
+
+        Nogi fazy liczymy od linii narożnika (przecięcie tych płaszczyzn), więc
+        5 × 45° wynika z geometrii, a nie z nazwy operacji Chamfer.
+        """
+        import Part
+        bb = self.k.BoundBox
+        limit = max(10., .2 * bb.DiagonalLength)
+        for i, f in enumerate(self.k.Faces):
+            if not isinstance(f.Surface, Part.Plane) or len(f.Edges) != 4:
+                continue
+            if not all(isinstance(e.Curve, Part.Line) for e in f.Edges):
+                continue
+            faza = self._noga_fazy(i, f, limit)
+            if faza is not None:
+                self.cechy.append(faza)
+
+    def _noga_fazy(self, i, f, limit):
+        import Part
+        nf = _norm(_v(f.normalAt(*_srodek_parametrow(f))))
+        from itertools import combinations
+        for e1, e2 in combinations(f.Edges, 2):
+            t = _norm(_v(e1.Curve.Direction))
+            if abs(abs(_dot(t, _norm(_v(e2.Curve.Direction)))) - 1) > 1e-6:
+                continue
+            ja, fa = self._sasiad(e1, i)
+            jb, fb = self._sasiad(e2, i)
+            if fa is None or fb is None or not all(isinstance(g.Surface, Part.Plane) for g in (fa, fb)):
+                continue
+            na = _norm(_v(fa.normalAt(*_srodek_parametrow(fa))))
+            nb = _norm(_v(fb.normalAt(*_srodek_parametrow(fb))))
+            # Narożnik wypukły: normalne sąsiadów rozchodzą się, faza patrzy między nie.
+            if _dot(nf, na) <= TOL or _dot(nf, nb) <= TOL or abs(_dot(na, nb)) > .98:
+                continue
+            p1 = _v(e1.valueAt(e1.FirstParameter))
+            p2 = _v(e2.valueAt(e2.FirstParameter))
+            w = tuple(q - p for p, q in zip(p1, p2))
+            w = tuple(x - _dot(w, t) * y for x, y in zip(w, t))  # część prostopadła do krawędzi
+            # Dla narożnika prostego: w = noga_b·(−na) + noga_a·nb.
+            noga_a, noga_b = abs(_dot(w, nb)), abs(_dot(w, na))
+            if abs(_dot(na, nb)) > 1e-6 or not (TOL < noga_a <= limit and TOL < noga_b <= limit):
+                continue
+            kat = degrees(atan2(noga_b, noga_a))
+            if abs(noga_a - noga_b) <= 1e-3:
+                opis = f'faza {liczba(noga_a)} × 45°'
+            else:
+                opis = f'faza {liczba(noga_a)} × {liczba(noga_b)}'
+            s1 = _v(e1.CenterOfMass); s2 = _v(e2.CenterOfMass)
+            return Cecha('faza', opis, (i,), None, None, None,
+                         dict(plaska=True, nogi=(noga_a, noga_b), kat=kat, kierunek=t,
+                              punkty=(s1, s2), dlugosc=float(e1.Length), sasiednie=(ja, jb)))
+        return None
 
     # -- wielowypusty i uzębienia: równe ściany rozłożone wokół osi
     def _okresowe(self):

@@ -24,6 +24,7 @@ class Wymiar:
     zapis_bazy: str = ''  # migawka jawnej bazy położenia
     dowod_przekroju: str = ''  # lokalny dowód długości / głębokości, nie trwałe dane
     tekst_wzdluz: bool = False  # ISO Oriented: napis biegnie wzdłuż linii wymiarowej
+    strona: str = ''  # 'lewo'/'prawo'/'gora'/'dol': najpierw ta strona (krótsze linie pomocnicze)
 
 
 def prostokat(xy, szer, wys):
@@ -80,6 +81,26 @@ def napis_z_formatu(fmt, wartosc):
     return wynik if ile else f'{wartosc:g}'
 
 
+def _strona(xy, obrys):
+    xmin,xmax,ymin,ymax = obrys
+    if xy[0] < xmin: return 'lewo'
+    if xy[0] > xmax: return 'prawo'
+    return 'gora' if xy[1] > ymax else 'dol'
+
+
+def _po_stronach(strony, odleglosci, najpierw_pierwsza):
+    """Bez preferencji: naprzemiennie obie strony na każdym poziomie (dotychczasowa kolejność).
+    Z preferencją: wszystkie poziomy wskazanej strony, potem druga strona."""
+    if najpierw_pierwsza:
+        for punkt in strony:
+            for d in odleglosci:
+                yield punkt(d)
+        return
+    for d in odleglosci:
+        for punkt in strony:
+            yield punkt(d)
+
+
 def kandydaci(w, obrys, odstep, poziomy=8, preferuj_poziom=True):
     xmin,xmax,ymin,ymax = obrys
     ax,ay = w.a; bx,by = w.b
@@ -87,15 +108,15 @@ def kandydaci(w, obrys, odstep, poziomy=8, preferuj_poziom=True):
     krok = max(5.0, 2.2*w.pismo)
     szer = obszar_napisu(w, (0,0))
     if w.rodzaj == 'DistanceX':
-        for n in range(poziomy):
-            d = max(odstep, szer[3]+2) + n*krok
-            yield cx, ymax+d
-            yield cx, ymin-d
+        poziomy_d = [max(odstep, szer[3]+2) + n*krok for n in range(poziomy)]
+        strony = [lambda d: (cx, ymax+d), lambda d: (cx, ymin-d)]
+        if w.strona == 'dol': strony.reverse()
+        yield from _po_stronach(strony, poziomy_d, w.strona in ('gora', 'dol'))
     elif w.rodzaj == 'DistanceY':
-        for n in range(poziomy):
-            d = max(odstep, szer[1]+2) + n*krok
-            yield xmin-d, cy
-            yield xmax+d, cy
+        poziomy_d = [max(odstep, szer[1]+2) + n*krok for n in range(poziomy)]
+        strony = [lambda d: (xmin-d, cy), lambda d: (xmax+d, cy)]
+        if w.strona == 'prawo': strony.reverse()
+        yield from _po_stronach(strony, poziomy_d, w.strona in ('lewo', 'prawo'))
     elif w.rodzaj == 'Distance':
         dl=hypot(bx-ax,by-ay)
         if dl<=1e-12: return
@@ -209,6 +230,10 @@ def rozplanuj(wymiary, obrys, przeszkody=(), granice=None, odstep=8.0, linie_ist
                 # Obrys własnego modelu nie jest przeszkodą dla linii pomocniczej.
                 a,b,c=ocena(nowe,zajete,linie)
                 a+=sum(przecina_prostokat(l,r) for l in linie)
+                # Strona preferowana wygrywa z drugą mimo przecięcia z gabarytem
+                # (linia wymiarowa i wspólna linia pomocnicza): wywołujący cofa
+                # gabaryt o pas i stawia nowy wymiar bliżej rzutu.
+                if w.strona and _strona(xy,obrys)!=w.strona: a+=2
                 oc=(a,b,c)
                 if pierwszy is None: pierwszy=xy
                 if najlepszy is None or oc<najlepszy[0]: najlepszy=(oc,xy,r,nowe)

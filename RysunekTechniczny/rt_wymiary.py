@@ -177,7 +177,7 @@ def pojedynczy_gabaryt(doc, v, k, nazwa, polozenie=None):
         raise
 
 
-def plan_gabarytow(front, drugi, kierunek):
+def plan_gabarytow(front, drugi, kierunek, *, rzuty_zapasowe=()):
     """Zadania: (widok, kierunek, nazwa, położenie tekstu albo None)."""
     czcionka = parametry_pisma()[0]
     zadania = []
@@ -185,6 +185,12 @@ def plan_gabarytow(front, drugi, kierunek):
     ciecia = ciecia_na_widoku(front)
     for v, k, nazwa in [(front, 0, 'Szerokość całkowita'), (front, 1, 'Wysokość całkowita')] + (
             [(drugi, kierunek, 'Głębokość całkowita')] if drugi is not None else []):
+        if rzuty_zapasowe and obwiednia_z_geometrii(v) is None:
+            os = osie_widoku(v.Direction, v.XDirection)[k]
+            zastepstwo = nastepny_rzut_gabarytu(os, rzuty_zapasowe)
+            if zastepstwo is None:
+                continue
+            v, k = zastepstwo
         b = obwiednia_frontu if ten_sam(v, front) else obwiednia_widoku(v)
         if b is None:
             zadania.append((v, k, nazwa, None))
@@ -195,7 +201,18 @@ def plan_gabarytow(front, drugi, kierunek):
     return zadania
 
 
-def gabaryty(doc, front, drugi=None, kierunek=1):
+def nastepny_rzut_gabarytu(os, rzuty):
+    """Przenieś wymiar na inną gotową projekcję tej samej grupy."""
+    for v in rzuty:
+        if obwiednia_z_geometrii(v) is None or any(t in v.State for t in ('Invalid', 'Error', 'Touched')):
+            continue
+        for k, kierunek in enumerate(osie_widoku(v.Direction, v.XDirection)[:2]):
+            if abs(os.dot(kierunek)) >= 1 - 1e-7:
+                return v, k
+    return None
+
+
+def gabaryty(doc, front, drugi=None, kierunek=1, *, rzuty_zapasowe=()):
     """Szerokość i wysokość na widoku głównym, głębokość na bocznym (nad nim) lub górnym (z lewej).
 
     Jedna transakcja „Gabaryty”: cofnięcie usuwa wymiary, arkusz zostaje.
@@ -208,7 +225,7 @@ def gabaryty(doc, front, drugi=None, kierunek=1):
     bledy = []
     doc.openTransaction('Gabaryty')
     try:
-        for v, k, nazwa, xy in plan_gabarytow(front, drugi, kierunek):
+        for v, k, nazwa, xy in plan_gabarytow(front, drugi, kierunek, rzuty_zapasowe=rzuty_zapasowe):
             try:
                 wyniki[pojedynczy_gabaryt(doc, v, k, nazwa, xy)] += 1
             except Exception as e:

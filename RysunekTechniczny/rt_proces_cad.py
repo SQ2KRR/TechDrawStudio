@@ -25,6 +25,35 @@ def gotowy(page, limit=12., *, warunek=None):
         time.sleep(.025); page.Document.recompute()
 
 
+def ponow_puste_rzuty(page):
+    """Jedna ponowna próba HLR, zanim gabaryty odczytają krawędzie."""
+    try:
+        gotowy(page, limit=2.)
+    except RuntimeError:
+        puste = [v for v in widoki_strony(page) if obwiednia_z_geometrii(v) is None]
+        for v in puste:
+            v.touch()
+        page.Document.recompute()
+        try:
+            gotowy(page)
+        except RuntimeError as blad:
+            nazwy = ', '.join(v.Label for v in widoki_strony(page) if obwiednia_z_geometrii(v) is None)
+            if nazwy:
+                raise RuntimeError(f'{page.Label}: brak geometrii HLR w widokach: {nazwy}.') from blad
+            raise
+
+
+def czekaj_na_wymiarowalne_rzuty(page):
+    """Po ograniczonym oczekiwaniu dopuść analizę gotowych rzutów."""
+    try:
+        gotowy(page, limit=2.)
+    except RuntimeError:
+        if not any(obwiednia_z_geometrii(v) is not None
+                   and not any(k in v.State for k in ('Touched', 'Invalid', 'Error'))
+                   for v in widoki_strony(page)):
+            raise
+
+
 def opracuj_bez_dialogu(strony, postep=None, wybor=None, wybor_danych=None, *, zwarte=False):
     """Wspólny silnik końcowy dla paneli. Callback wyboru otrzymuje plan i propozycje.
     Brak callbacku oznacza automat. Nie tworzy dialogu; wymaga głównego wątku CAD.
@@ -52,7 +81,7 @@ def opracuj_bez_dialogu(strony, postep=None, wybor=None, wybor_danych=None, *, z
         sprawdz()
         for i,p in enumerate(strony,1):
             if not zglos(tr('Przeliczanie arkusza')+f' {i}/{len(strony)}'): raise InterruptedError('Anulowano kontrolę.')
-            gotowy(p)
+            czekaj_na_wymiarowalne_rzuty(p)
         return przygotuj(strony,zglos,zwarte=zwarte,pamiec=pamiec)
     def zapis(wid, wybrane, wpisy):
         sprawdz(); return wykonaj(strony,wid,wybrane,wpisy,zglos)
@@ -115,6 +144,26 @@ def kontrola_po_wygladzie(strony, wynik):
     except Exception as e:
         return replace(wynik,potwierdzone_nowe=0,pozostale=None,przerwano=True,
                        raport=wynik.raport+'\nNie potwierdzono kontroli po zmianie wyglądu: '+str(e))
+
+
+def kontrola_po_dopracowaniu(strony, wynik, *, zwarte=False):
+    """Zastąp migawkę pokrycia odczytem faktycznie zapisanych wymiarów."""
+    from dataclasses import replace
+    naglowek = 'Pokrycie rozpoznanych cech, profili i rozstawów'
+    etap_zapisu = wynik.raport.partition(naglowek)[0].rstrip()
+    try:
+        for page in strony:
+            czekaj_na_wymiarowalne_rzuty(page)
+        plan = przygotuj(strony, zwarte=zwarte)
+        if any(utracone_dane(wynik.inwentarz, wynik.widoki, plan)):
+            raise ValueError('Po dopracowaniu zmienił się inwentarz cech lub widoków.')
+        pozostale, pokryte = podsumuj(plan)
+        raport = raport_plan(plan[1], plan[3], plan[5], plan[2])
+        return replace(wynik, potwierdzone_nowe=len(set(wynik.klucze)&pokryte),
+                       pozostale=pozostale, raport='\n\n'.join(filter(None, (etap_zapisu, raport))))
+    except Exception as e:
+        return replace(wynik, pozostale=None, raport=etap_zapisu+
+                       '\nNie ukończono kontroli po dopracowaniu: '+str(e))
 
 
 def zbierz_raport(strony, wynik, uwagi=(), *, odbior=False):

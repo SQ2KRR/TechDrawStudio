@@ -88,38 +88,24 @@ class Podpis:
         p.addPath(akcent)
         return g, p
 
-    def uloz(self, tekst, rezerwa=None):
+    def uloz(self, tekst):
         """→ (szerokość w jednostkach kroju, ścieżka całego napisu)."""
         from rt_typografia_planszy import qt
         q, _ = qt()
         raw = self._font()
         calosc = q.QPainterPath(); x = 0.
         for znak in unicodedata.normalize('NFC', tekst):
-            font = raw
-            try:
-                g, p = self._znak(raw, znak)
-            except ValueError:
-                # W opisach technicznych uzupełniamy tylko brakujący znak, np. ⌀.
-                if rezerwa is None:
-                    raise
-                for rola in ('tesla_patent', 'symbole'):
-                    font = rezerwa._zaladuj(rola)[1]
-                    g = self._glif(font, znak)
-                    if g is not None:
-                        p = font.pathForGlyph(g)
-                        break
-                else:
-                    raise
+            g, p = self._znak(raw, znak)
             p.translate(x, 0.)
             calosc.addPath(p)
-            x += float(font.advancesForGlyphIndexes([g])[0].x())
+            x += float(raw.advancesForGlyphIndexes([g])[0].x())
         return x, calosc
 
-    def renderuj(self, tekst, x, y, rozmiar, kolor, wyrownanie='left', limit=None, nachylenie=0., pioro=0., rezerwa=None):
+    def renderuj(self, tekst, x, y, rozmiar, kolor, wyrownanie='left', limit=None, nachylenie=0., pioro=0.):
         """x/y — kotwica na linii bazowej; nachylenie w stopniach (podpis lekko się wznosi);
         pioro — grubość obrysu w mm: krój jest włoskowy, a podpis piórem stalowym wyraźny."""
         from rt_typografia_planszy import Wynik, sciezka_svg
-        szer, sciezka = self.uloz(tekst, rezerwa)
+        szer, sciezka = self.uloz(tekst)
         k = rozmiar / EM_PX
         if limit is not None and szer * k > limit:
             k = limit / szer

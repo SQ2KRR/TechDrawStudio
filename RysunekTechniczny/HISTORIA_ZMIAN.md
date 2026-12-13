@@ -1,26 +1,49 @@
 # Historia zmian
 
-## 1.0.0 · pierwsze publiczne wydanie
+## 1.0.8 · Wersja testowa
 
-Wydanie publiczne 1.0 (wersja techniczna 1.0.0) powstało z zatwierdzonego pakietu wewnętrznego 1.0.3. Zachowano wszystkie funkcje, silnik geometryczny, zasoby i ustawienia. Poniżej oryginalna historia etapów wewnętrznych. Numeracja etapów nie oznacza wcześniejszych wydań publicznych.
+- Pusty rzut nie blokuje pomiarów na gotowych widokach. Raport wskazuje pominięty rzut, a jego obwiednia służy wyłącznie do zarezerwowania miejsca.
+- Układ trzech rzutów wypełnia arkusz przy podziałce automatycznej, również po wczytaniu wcześniejszych preferencji. Podziałka ręczna jest respektowana.
+- Osobny przycisk „PNG…” otwiera zapis arkusza w 300 DPI.
 
-## Etap wewnętrzny 1.0.3 · 12 grudnia 2026 · Eksport we wszystkich stylach
+## 1.0.7 · Wersja testowa
 
-- Pasek zapisu SVG, PDF i PNG 300 dpi nad arkuszem ISO, warsztatowym, GOST PL i Lwów 1931. Te same przyciski na planszach Leonarda, Edisona, Tesli i plakacie.
-- Wspólny folder zapisu w profilu FreeCAD, zapamiętywany po udanym eksporcie. Anulowanie i nieudany zapis nie zmieniają folderu.
-- Automatyczna propozycja wolnej nazwy i kontrola pliku przed zastąpieniem wcześniejszej kopii.
-- Eksport bieżącego arkusza z zachowaniem rozmiaru papieru. Korekta pustych ścieżek w PDF powstających z wcięć tekstu tabliczki w Qt 5.
-- Wersja bazowa 1.0.2. Zachowano obliczenia geometrii, numerację, opcje koloru i pisma oraz sposób instalacji.
+- Wybranie układu trzech rzutów przełącza skalę zalecaną na wypełnienie arkusza. Podziałkę można potem zmienić w panelu.
+- W tym układzie przekrój ustawiony na 50% przechodzi przez oś kanału, jeśli analiza rozpoznała dominujący kanał. Można wyłączyć cięcie lub ustawić własne położenie.
+- Przed wymiarowaniem dodatek czeka na rzuty i ponawia obliczanie brakujących obrysów. Gabaryt może zostać przeniesiony na gotowy rzut tej samej grupy, a brak obrysu trafia do raportu.
+- Jeżeli pierwsza z równoważnych projekcji nie mieści wymiaru długości, planer sprawdza następne projekcje.
 
-## Etap wewnętrzny 1.0.2 · 12 grudnia 2026 · Kolor modelu i pismo plansz
+## 1.0.6 · Wersja testowa
 
-- Wybór barwy modelu w podstawowych ustawieniach plakatu. Powrót do palety jednym przyciskiem, bez zmiany powierzchni w dokumencie CAD.
-- Dziewięć krojów do wyboru, w tym oba pisma używane na planszy Tesli. Niezależne ustawienia dla poszczególnych grup napisów oraz stylów.
-- Próbka z własnym tekstem, regulacja szerokości, wielkości, pochylenia i pogrubienia. Eksport korzysta z tych samych konturów co plansza.
-- Dopasowanie zmodyfikowanych napisów do ozdobników i pasów podpisów. Gdy brakuje miejsca, karta danych próbuje zmniejszyć pismo przed pominięciem pozycji.
-- Bez zmian w sposobie rejestracji środowiska, geometrii modeli i domyślnych ustawieniach wydania 1.0.1.
+- Przycisk „Zapisz jako…” przy opracowaniu rysunku zapisuje bieżący arkusz jako PNG lub JPG w 300 DPI albo jako natywny PDF lub SVG.
+- Ustawienie „3 rzuty i maks. 1 przekrój” we współczesnych stylach ISO i warsztatowym tworzy przód, górę i lewy bok w jednej podziałce. Przekrój wynika z ustawienia panelu. Widoki dodatkowe są dostępne w trybie doboru automatycznego.
 
-## Etap wewnętrzny 1.0.1 · 12 grudnia 2026 · Poprawki plakatu
+## 1.0.5 · Wersja testowa
+
+- Analiza w kreatorze przelicza zaległe operacje modelu przed pobraniem geometrii. Dotyczy również zależności źródła, które FreeCAD oznaczył jako oczekujące na przeliczenie.
+- Komunikat podaje nazwę operacji i stan FreeCAD, gdy geometria nadal wymaga przeliczenia lub zawiera błąd. Kontrola po analizie zachowuje porównanie podpisu BREP.
+
+## 1.0.4 · Wersja testowa na bazie 1.0.2 MOD
+
+- Głębokość potwierdzonej zamkniętej kieszeni można wymiarować na bocznym rzucie z liniami niewidocznymi. Automat sprawdza obie krawędzie ścian między wlotem a dnem i tworzy natywny wymiar TechDraw. Przekrój i linie widoczne mają pierwszeństwo, gdy dają ten sam wymiar.
+- Dobór widoków zachowuje dodatkowy rzut boczny, jeśli przekrój omija dno kieszeni. Przeliczenie linii niewidocznych odbywa się przed planowaniem wymiarów.
+- Raport po dopracowaniu ponownie odczytuje geometrię i zapisane wymiary. Dwie potwierdzone współrzędne środka od krawędzi obrysu na jednym rzucie pokrywają położenie osi w raporcie.
+
+## 1.0.2 · 13 grudnia 2026 · Uwagi z forum FreeCAD (klocek „holebox”)
+
+**Rzuty bez nadmiaru.** Płyta z wyciągnięcia (stały przekrój: dwa poziomy czół, ściany boczne i otwory równoległe do wyciągnięcia) dostaje rzut główny wzdłuż wyciągnięcia i przekrój przez otwory zamiast trzech rzutów. Bez otworów — rzut główny i jeden rzut boczny. Grubość wymiarowana na przekroju. Przekrój stoi w rzucie (pod rzutem przy cięciu poziomym, obok przy pionowym), gdy nie zmniejsza to podziałki; odstęp mieści strzałkę z literą cięcia i pas wymiarów.
+
+**Osie otworów.** Krzyż osi (cienka kreska–kropka, ISO 128-20 typ 04, 3 mm poza obrysem) w rzucie od czoła, oś wzdłuż otworu w przekroju i w rzucie z liniami niewidocznymi. Współosiowe stopnie dzielą jedną oś. Osie części obrotowych także w rzutach bocznych.
+
+**Położenie otworów.** Wymiary ze szkicu konstruktora (więzy odległości punkt–prosta, punkt–punkt, DistanceX/Y) trafiają na rzut równoległy do szkicu jako natywne wymiary TechDraw; wymiar, który już jest na arkuszu (także gabaryt na innym rzucie), nie jest powtarzany. Otwór bez więzów położenia: od osi części obrotowej, a w płycie od najbliższej prostej krawędzi obrysu. Szyki i wzory na okręgu opisuje rozstaw. Wymiar szczegółowy stoi bliżej rzutu, gabaryt dalej; gdy drugi pas wymiarów wychodzi poza ramkę, rzuty przesuwają się w stronę wolnego miejsca.
+
+**Faza zawsze opisana, jednym zapisem.** Rozpoznanie płaskiej fazy krawędzi (dwie płaszczyzny w wypukłym narożniku) i odnośnik „5 × 45°” na linii fazy zamiast dwóch wymiarów nóg; jednakowe fazy — „4× 5 × 45°”. Fazy stożkowe części toczonych też dostają odnośnik. Przyczyna braku opisu: przy włączonych liniach niewidocznych automat nie łączył nóg fazy w parę.
+
+**Linie niewidoczne.** Rzut, który przy włączonych liniach niewidocznych ich nie pokazał (HLR liczone w tle), jest liczony ponownie. Automat sam włącza je w rzutach bocznych, gdy głębokości otworu lub dna kieszeni nie pokazuje żaden przekrój.
+
+**Sprawdzono** w FreeCAD 26.3.0 (Linux, GUI pod Xvfb): holebox.FCStd z forum (ISO, warsztatowy, GOST PL), płyta z kieszenią i dwoma otworami (więzy w szkicach), pokrętło (ISO, warsztatowy, linie niewidoczne włączone i wyłączone), kołnierz z gwintami w szyku, zespół kołnierza i pokrętła; plansze Leonardo, Tesla i plakat bez zmian.
+
+## 1.0.1 · 12 grudnia 2026 · Poprawki plakatu
 
 **Kolorowy model na plakacie także dla zespołów.** Ramię koparki (przykład AssemblyExample z FreeCAD) wychodziło jako sam rysunek konturowy, choć wybrano „Kolorowy model”. Przyczyna: OCCT zwracał pustą siatkę dla płaskich ścian ogniwa łyżki złożonych z samych łuków, a jedna pusta ściana odrzucała siatkę całego widoku. Teselacja ponawia teraz próbę z drobniejszą odchyłką, a potem przez MeshPart; pomijalnie mała ściana nie blokuje reszty. Dotyczy też cieniowania rzutów, kreskowania przekrojów i tworzących walców.
 
@@ -39,7 +62,7 @@ Wydanie publiczne 1.0 (wersja techniczna 1.0.0) powstało z zatwierdzonego pakie
 
 **Sprawdzono** w FreeCAD 26.3.0 (Linux, GUI pod Xvfb): plakat AssemblyExample (13 części) w trybach jeden kolor, kolory części i pióro; plakat pokrętła z modelu (5 rzutów) i z arkusza; plansze Leonardo, Tesla, Edison; arkusze ISO i warsztatowy.
 
-## Etap wewnętrzny 1.0.0 · 12 grudnia 2026 · Wydanie
+## 1.0.0 · 12 grudnia 2026 · Wydanie
 
 **Rozpoznawanie cech bryły (nowy moduł rt_rozpoznanie_cech).** Analiza ścian B-Rep zamiast krawędzi rzutu: otwory przelotowe i nieprzelotowe, wytoczenia, wybrania pierścieniowe wokół piasty, gwinty z PartDesign::Hole (także kilka okręgów w jednym szkicu i operacje powielone szykiem), wielowypusty i uzębienia z liczbą zębów, wzory otworów na okręgu podziałowym, czopy, fazy, stożki oraz moletowanie z danych Surface Studio. Wynik w raporcie („Rozpoznane cechy”), w opisach plansz i w odnośnikach arkusza. W zespole każda bryła jest rozpoznawana osobno.
 
